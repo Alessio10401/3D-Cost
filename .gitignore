@@ -1,0 +1,23 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+bin/
+lib/
+include/
+pyvenv.cfg
+
+# PyInstaller / Build Artifacts
+build/
+dist/
+*.pyc
+__pycache__/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

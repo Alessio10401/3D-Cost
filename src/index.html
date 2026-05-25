@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Print Cost Calculator</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <h2>3D Cost Control</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="calculator">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                        <line x1="9" y1="9" x2="15" y2="9"></line>
+                        <line x1="9" y1="13" x2="15" y2="13"></line>
+                        <line x1="9" y1="17" x2="15" y2="17"></line>
+                    </svg>
+                    <span data-i18n="nav-calculator">Calcolatore</span>
+                </button>
+                <button class="nav-btn" data-tab="history">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span data-i18n="nav-history">Storico & Statistiche</span>
+                </button>
+                <button class="nav-btn" data-tab="spools">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span data-i18n="nav-spools">Magazzino Bobine</span>
+                </button>
+                <button class="nav-btn" data-tab="sales">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span data-i18n="nav-sales">Vendita</span>
+                </button>
+                <button class="nav-btn" data-tab="preferences">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span data-i18n="nav-preferences">Preferenze</span>
+                </button>
+                <button class="nav-btn" data-tab="settings">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span data-i18n="nav-settings">Impostazioni</span>
+                </button>
+                <button class="nav-btn" data-tab="privacy">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span data-i18n="nav-privacy">Privacy & Sicurezza</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Versione 1.1.0</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">Sviluppato da <strong>Alessio Carbone</strong> con l'aiuto di <strong>Gemini</strong></p>
+                <span class="status-indicator" style="margin-top: 8px;"><span class="dot"></span> Offline Ready</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- TAB 1: CALCULATOR -->
+            <section id="calculator-tab" class="tab-content active">
+                <header class="content-header">
+                    <div>
+                        <h1 data-i18n="calc-title">Calcolatore Costi Stampa</h1>
+                        <p class="subtitle" id="header-greeting-desc">Ciao<span id="header-user-name"></span>! Inserisci i parametri per calcolare istantaneamente i costi di produzione e di vendita.</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <!-- Calculator Inputs -->
+                    <div class="card col-2">
+                        <div class="card-header">
+                            <h3 data-i18n="calc-params-title">Parametri di Stampa</h3>
+                        </div>
+                        <form id="calc-form" class="calc-form">
+                            <div class="form-group full-width">
+                                <label for="project-name" data-i18n="calc-project-name-label">Nome Progetto</label>
+                                <input type="text" id="project-name" data-i18n-placeholder="project-name-placeholder" placeholder="Es. Supporto Cuffie Articolato" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="print-weight" data-i18n="calc-weight-label">Peso del Modello (grammi)</label>
+                                    <div class="input-with-badge">
+                                        <input type="number" id="print-weight" min="0.1" step="0.1" placeholder="0.0" required>
+                                        <span class="input-badge">g</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="print-time-hours" data-i18n="calc-time-label">Tempo di Stampa</label>
+                                    <div class="time-inputs">
+                                        <div class="input-with-badge">
+                                            <input type="number" id="print-time-hours" min="0" step="1" data-i18n-placeholder="calc-hours-placeholder" placeholder="Ore" required>
+                                            <span class="input-badge">h</span>
+                                        </div>
+                                        <div class="input-with-badge">
+                                            <input type="number" id="print-time-mins" min="0" max="59" step="1" data-i18n-placeholder="calc-mins-placeholder" placeholder="Min" required>
+                                            <span class="input-badge">m</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Printer Selector Dropdown -->
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="select-printer" data-i18n="calc-printer-label">Stampante Utilizzata</label>
+                                    <select id="select-printer">
+                                        <!-- Dynamically populated -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Spool Selector Dropdown -->
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="select-spool" data-i18n="calc-spool-label">Bobina Filamento</label>
+                                    <div class="selector-row">
+                                        <select id="select-spool">
+                                            <option value="default" data-i18n="calc-spool-placeholder">Bobina Standard (Impostazioni)</option>
+                                            <!-- Dynamically populated -->
+                                            <option value="custom" data-i18n="calc-spool-custom">Inserisci bobina personalizzata...</option>
+                                        </select>
+                                        <button type="button" class="btn-inline-action" onclick="switchToTab('spools')" title="Gestisci Magazzino Bobine">
+                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Custom Spool fields -->
+                            <div id="custom-spool-fields-wrapper" style="display: none; border: 1px solid var(--border-neutral); border-radius: var(--radius-md); padding: 16px; background-color: rgba(0,0,0,0.15);">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="custom-spool-cost" data-i18n="calc-custom-spool-cost">Costo Bobina (€)</label>
+                                        <input type="number" id="custom-spool-cost" min="0.01" step="0.01" placeholder="Es. 24.90">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="custom-spool-weight" data-i18n="calc-custom-spool-weight">Peso Bobina (grammi)</label>
+                                        <input type="number" id="custom-spool-weight" min="1" step="1" placeholder="Es. 1000">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Project Link and Image Inputs -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="project-link" data-i18n="calc-link-label">Link Modello (Es. Thingiverse, Printables)</label>
+                                    <input type="url" id="project-link" data-i18n-placeholder="project-link-placeholder" placeholder="https://example.com/model">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="calc-image-label">Foto Realizzazione</label>
+                                    <div class="image-upload-wrapper">
+                                        <input type="file" id="project-image" class="image-file-input" accept="image/*">
+                                        <label for="project-image" class="btn-upload-trigger">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                                <polyline points="21 15 16 10 5 21"></polyline>
+                                            </svg>
+                                            <span data-i18n="calc-image-btn">Scegli Foto</span>
+                                        </label>
+                                        <div id="project-image-preview" class="image-upload-preview"></div>
+                                        <button type="button" id="project-image-clear" class="image-clear-btn" data-i18n="calc-image-clear">Rimuovi</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Accordion: Custom Markup overrides -->
+                            <div class="accordion-item">
+                                <div class="accordion-header" id="toggle-custom-markup">
+                                    <input type="checkbox" id="use-custom-markup">
+                                    <label for="use-custom-markup" data-i18n="calc-markup-checkbox">Personalizza fattore di ricarico</label>
+                                </div>
+                                <div class="accordion-content" id="custom-markup-fields">
+                                    <div class="form-group">
+                                        <label for="custom-markup" data-i18n="calc-markup-label">Fattore di Moltiplicazione (Ricarico)</label>
+                                        <div class="range-container">
+                                            <input type="range" id="custom-markup" min="1" max="10" step="0.1" value="3.0">
+                                            <span class="range-value" id="custom-markup-val">3.0x</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px;">
+                                <button type="submit" class="btn btn-primary" id="save-print-btn">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                        <polyline points="7 3 7 8 15 8"></polyline>
+                                    </svg>
+                                    <span data-i18n="calc-btn-save">Salva Progetto</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display: none;">
+                                    <span data-i18n="calc-btn-cancel">Annulla Modifica</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Calculator Results Card -->
+                    <div class="card result-card">
+                        <div class="card-header">
+                            <h3>Riepilogo Costi</h3>
+                        </div>
+                        <div class="result-summary">
+                            <div class="main-price-display">
+                                <span class="label">Prezzo Consigliato (Vendita)</span>
+                                <div class="price-input-container">
+                                    <span>€</span>
+                                    <input type="number" id="res-retail-price" class="price-input-large" step="0.01" min="0" value="0.00" title="Modifica preventivo manualmente">
+                                </div>
+                                <span class="markup-info" id="res-markup-factor">Ricarico: 3.0x</span>
+                            </div>
+
+                            <div class="cost-breakdown-totals">
+                                <div class="cost-row">
+                                    <span>Costo Totale Produzione</span>
+                                    <strong id="res-production-cost">€ 0,00</strong>
+                                </div>
+                                <div class="cost-row highlight">
+                                    <span>Profitto Netto</span>
+                                    <strong id="res-profit">€ 0,00</strong>
+                                </div>
+                            </div>
+
+                            <hr class="card-divider">
+
+                            <!-- Modern Circular SVG Chart for cost factors -->
+                            <div class="chart-container">
+                                <div class="svg-pie-chart-wrapper">
+                                    <svg viewBox="0 0 36 36" class="circular-chart">
+                                        <!-- Background Circle -->
+                                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <!-- Material Segment -->
+                                        <path id="segment-material" class="circle-segment segment-1" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <!-- Hardware Segment -->
+                                        <path id="segment-hardware" class="circle-segment segment-2" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <!-- Energy Segment -->
+                                        <path id="segment-energy" class="circle-segment segment-3" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <div class="chart-inner-text">
+                                        <span class="chart-percent" id="chart-total-value">€0,00</span>
+                                        <span class="chart-label" data-i18n="res-chart-inner">Produzione</span>
+                                    </div>
+                                </div>
+                                <div class="chart-legend">
+                                    <div class="legend-item">
+                                        <span class="legend-dot dot-material"></span>
+                                        <span class="legend-text"><span data-i18n="res-legend-material">Filamento</span>: <strong id="res-cost-material">€ 0,00</strong></span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-dot dot-hardware"></span>
+                                        <span class="legend-text"><span data-i18n="res-legend-hardware">Ammortamento</span>: <strong id="res-cost-hardware">€ 0,00</strong></span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-dot dot-energy"></span>
+                                        <span class="legend-text"><span data-i18n="res-legend-energy">Energia</span>: <strong id="res-cost-energy">€ 0,00</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: HISTORY -->
+            <section id="history-tab" class="tab-content">
+                <header class="content-header">
+                    <div>
+                        <h1 data-i18n="history-title">Storico delle Stampe & Statistiche</h1>
+                        <p class="subtitle" data-i18n="history-subtitle">Traccia le tue stampe, monitora l'ammortamento della stampante ed esporta i dati.</p>
+                    </div>
+                </header>
+
+                <!-- Stats Panel -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-title">Tempo Stampa Totale</span>
+                            <h2 class="stat-value" id="stat-total-time">0h 0m</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-orange">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-title">Costo Totale Produzione</span>
+                            <h2 class="stat-value" id="stat-total-cost">€ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-title">Ricavi Stimati (Ricaricati)</span>
+                            <h2 class="stat-value" id="stat-total-revenue">€ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-purple">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-title">Ammortamento Cumulato</span>
+                            <h2 class="stat-value" id="stat-total-wear">€ 0,00</h2>
+                            <p class="stat-subtext" id="stat-wear-percent">0.0% della stampante</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Table Card -->
+                <div class="card">
+                    <div class="table-actions">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="search-history" placeholder="Cerca progetto per nome...">
+                        </div>
+                        <div class="filter-box">
+                            <span class="label">Ordina per:</span>
+                            <select id="sort-history">
+                                <option value="date-desc">Data (Più recente)</option>
+                                <option value="date-asc">Data (Meno recente)</option>
+                                <option value="cost-desc">Costo (Più alto)</option>
+                                <option value="cost-asc">Costo (Più basso)</option>
+                                <option value="name-asc">Nome (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Foto</th>
+                                    <th>Data</th>
+                                    <th>Nome Progetto</th>
+                                    <th>Peso (g)</th>
+                                    <th>Tempo</th>
+                                    <th>Costo Prod.</th>
+                                    <th>Prezzo Vendita</th>
+                                    <th>Ricarico</th>
+                                    <th style="text-align: right;">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-tbody">
+                                <!-- Populated dynamically by JavaScript -->
+                                <tr class="empty-state">
+                                    <td colspan="9">
+                                        <div class="empty-state-content">
+                                            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                <polyline points="14 2 14 8 20 8"></polyline>
+                                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                                <polyline points="10 9 9 9 8 9"></polyline>
+                                            </svg>
+                                            <p>Nessun progetto salvato nello storico.</p>
+                                            <button class="btn btn-secondary btn-sm" onclick="switchToTab('calculator')">Calcola Ora</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SPOOLS INVENTORY -->
+            <section id="spools-tab" class="tab-content">
+                <header class="content-header">
+                    <div>
+                        <h1>Magazzino Bobine</h1>
+                        <p class="subtitle">Gestisci il tuo inventario di filamenti per selezionarli rapidamente nei calcoli.</p>
+                    </div>
+                </header>
+
+                <div class="spools-layout">
+                    <!-- Add Spool Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Aggiungi Nuova Bobina</h3>
+                        </div>
+                        <form id="spool-form" class="calc-form">
+                            <div class="form-group">
+                                <label for="spool-brand">Marca / Produttore</label>
+                                <input type="text" id="spool-brand" placeholder="Es. Sunlu, Prusament, Esun" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="spool-material">Materiale e Colore (Es. PLA Nero, PETG Rosso)</label>
+                                <input type="text" id="spool-material" placeholder="Es. PLA Grigio" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="spool-weight">Peso Filamento (grammi)</label>
+                                    <div class="input-with-badge">
+                                        <input type="number" id="spool-weight" min="1" step="1" value="1000" required>
+                                        <span class="input-badge">g</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="spool-cost">Costo Bobina (€)</label>
+                                    <div class="input-with-badge">
+                                        <input type="number" id="spool-cost" min="0.01" step="0.01" placeholder="0.00" required>
+                                        <span class="input-badge">€</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="spool-link">Link di Riacquisto (URL)</label>
+                                <input type="url" id="spool-link" placeholder="https://amazon.it/...">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Salva Bobina</button>
+                        </form>
+                    </div>
+
+                    <!-- Spools List Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Bobine in Inventario</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Marca / Materiale</th>
+                                        <th>Peso</th>
+                                        <th>Costo</th>
+                                        <th>Link</th>
+                                        <th style="text-align: right;">Azioni</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="spools-tbody">
+                                    <!-- Populated dynamically -->
+                                    <tr class="empty-state">
+                                        <td colspan="5">
+                                            <div class="empty-state-content">
+                                                <p>Nessuna bobina registrata. Aggiungine una a sinistra.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: SALES / WAREHOUSE -->
+            <section id="sales-tab" class="tab-content">
+                <header class="content-header">
+                    <div>
+                        <h1>Vendita</h1>
+                        <p class="subtitle">Registra le vendite dei tuoi progetti, modifica i prezzi finali e monitora i profitti complessivi.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" id="export-sales-csv-btn">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Esporta Report (CSV)
+                        </button>
+                    </div>
+                </header>
+
+                <div class="sales-layout">
+                    <!-- Left Column: Sales Table -->
+                    <div class="sales-left-col">
+                        <!-- Add Sale Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Registra Vendita</h3>
+                            </div>
+                            <form id="sale-form" class="calc-form">
+                                <div class="form-group" id="sale-project-autocomplete-container">
+                                    <label for="sale-project-search">Seleziona Progetto dallo Storico</label>
+                                    <div class="autocomplete-wrapper">
+                                        <input type="text" id="sale-project-search" placeholder="Cerca progetto per nome... (es. porta)" autocomplete="off" required>
+                                        <input type="hidden" id="sale-project-id" value="">
+                                        <div id="autocomplete-suggestions" class="autocomplete-suggestions" style="display: none;"></div>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="sale-quantity">Quantità Venduta</label>
+                                        <div class="input-with-badge">
+                                            <input type="number" id="sale-quantity" min="1" step="1" value="1" required>
+                                            <span class="input-badge">pz</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sale-price">Prezzo di Vendita Effettivo (€)</label>
+                                        <div class="input-with-badge">
+                                            <input type="number" id="sale-price" min="0" step="0.01" placeholder="0.00" required>
+                                            <span class="input-badge">€</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="sale-preview-info" class="sale-preview-info" style="display: none;">
+                                    <span class="label">Costo Produzione:</span>
+                                    <span class="value" id="sale-preview-cost">€ 0,00</span>
+                                    <span class="sep">|</span>
+                                    <span class="label">Prezzo Suggerito:</span>
+                                    <span class="value" id="sale-preview-suggested">€ 0,00</span>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                    </svg>
+                                    Registra Vendita
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Sales List Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Storico Vendite</h3>
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Foto</th>
+                                            <th>Nome Progetto</th>
+                                            <th>Costo Prod.</th>
+                                            <th>Prezzo Vendita</th>
+                                            <th>Qtà</th>
+                                            <th>Profitto</th>
+                                            <th style="text-align: right;">Azioni</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sales-tbody">
+                                        <tr class="empty-state">
+                                            <td colspan="7">
+                                                <div class="empty-state-content">
+                                                    <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                                                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                                    </svg>
+                                                    <p>Nessuna vendita registrata.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Dashboard -->
+                    <div class="sales-right-col">
+                        <div class="card sales-dashboard-card">
+                            <div class="card-header">
+                                <h3>Panoramica Profitti</h3>
+                            </div>
+
+                            <!-- Animated Mood Face -->
+                            <div class="mood-face-container">
+                                <div class="mood-face-wrapper" id="mood-face-wrapper">
+                                    <svg id="mood-face-svg" class="mood-face-svg" viewBox="0 0 120 120" width="120" height="120">
+                                        <!-- Face circle -->
+                                        <circle class="mood-face-bg" cx="60" cy="60" r="56" />
+                                        <!-- Left eye -->
+                                        <circle class="mood-eye" id="mood-eye-left" cx="42" cy="48" r="5" />
+                                        <!-- Right eye -->
+                                        <circle class="mood-eye" id="mood-eye-right" cx="78" cy="48" r="5" />
+                                        <!-- Mouth - will be replaced dynamically -->
+                                        <path class="mood-mouth" id="mood-mouth" d="M 38 72 Q 60 90 82 72" />
+                                    </svg>
+                                    <div class="mood-glow" id="mood-glow"></div>
+                                </div>
+                                <p class="mood-label" id="mood-label">Nessun dato</p>
+                            </div>
+
+                            <!-- Sales Pie Chart -->
+                            <div class="sales-chart-container">
+                                <div class="svg-pie-chart-wrapper">
+                                    <svg viewBox="0 0 36 36" class="circular-chart">
+                                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path id="sales-seg-expenses" class="circle-segment sales-segment-expenses" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path id="sales-seg-revenue" class="circle-segment sales-segment-revenue" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <div class="chart-inner-text">
+                                        <span class="chart-percent" id="sales-chart-profit">€ 0,00</span>
+                                        <span class="chart-label">Profitto</span>
+                                    </div>
+                                </div>
+                                <div class="chart-legend">
+                                    <div class="legend-item">
+                                        <span class="legend-dot dot-expenses"></span>
+                                        <span class="legend-text">Spese Totali: <strong id="sales-total-expenses">€ 0,00</strong></span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-dot dot-revenue"></span>
+                                        <span class="legend-text">Ricavi Totali: <strong id="sales-total-revenue">€ 0,00</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="card-divider">
+
+                            <!-- Numeric Summary -->
+                            <div class="sales-summary-grid">
+                                <div class="sales-summary-item">
+                                    <span class="sales-summary-label">Pezzi Venduti</span>
+                                    <span class="sales-summary-value" id="sales-total-qty">0</span>
+                                </div>
+                                <div class="sales-summary-item">
+                                    <span class="sales-summary-label">Profitto Netto</span>
+                                    <span class="sales-summary-value accent" id="sales-net-profit">€ 0,00</span>
+                                </div>
+                                <div class="sales-summary-item">
+                                    <span class="sales-summary-label">Margine %</span>
+                                    <span class="sales-summary-value" id="sales-margin-pct">0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sales Monthly Trend Card -->
+                        <div class="card sales-trend-card" style="margin-top: 20px;">
+                            <div class="card-header">
+                                <h3>Andamento Mensile Spese / Ricavi</h3>
+                            </div>
+                            <div class="card-body" style="padding: 16px;">
+                                <div id="monthly-sales-chart-wrapper" class="bar-chart-wrapper">
+                                    <!-- Dynamic SVG Bar Chart populated by JS -->
+                                    <div class="empty-state-content" style="padding: 20px; text-align: center;">
+                                        <p style="color: var(--text-muted);">Caricamento dati andamento...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PREFERENCES -->
+            <section id="preferences-tab" class="tab-content">
+                <header class="content-header">
+                    <div>
+                        <h1 data-i18n="pref-title">Preferenze di Calcolo</h1>
+                        <p class="subtitle" data-i18n="pref-subtitle">Definisci i valori predefiniti per i tuoi calcoli. Verranno salvati permanentemente sul tuo Mac.</p>
+                    </div>
+                </header>
+
+                <div class="settings-grid">
+                    <!-- Column 1: Hardware Config -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="header-icon icon-hardware" style="color: var(--accent);">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                                </svg>
+                            </div>
+                            <h3 data-i18n="pref-hardware-title">Ammortamento Stampante 3D</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="section-desc" data-i18n="pref-hardware-desc">Inserisci il valore d'acquisto della stampante e la stima delle ore di vita utile. L'applicazione ripartirà questo costo in modo microscopico ad ogni ora di stampa.</p>
+                            
+                            <div class="form-group">
+                                <label for="setting-printer-cost" data-i18n="pref-printer-cost-label">Costo Stampante (€)</label>
+                                <input type="number" id="setting-printer-cost" min="0" step="1" value="500">
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-printer-lifetime" data-i18n="pref-printer-lifetime-label">Durata Vita Utile Stimata (ore)</label>
+                                <input type="number" id="setting-printer-lifetime" min="1" step="1" value="5000">
+                                <p class="input-hint" data-i18n="pref-printer-lifetime-hint">Un valore comune è 5000-8000 ore prima di una manutenzione straordinaria o sostituzione.</p>
+                            </div>
+                            
+                            <div class="callout-box">
+                                <span class="label" data-i18n="pref-wear-hourly">Costo di Usura Oraria Calcolato:</span>
+                                <span class="value" id="calc-wear-hourly">€ 0,10 / ora</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Filament & Energy Default Config -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="header-icon icon-filament" style="color: var(--accent);">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M12 2a7 7 0 1 0 10 10"></path>
+                                </svg>
+                            </div>
+                            <h3 data-i18n="pref-consumables-title">Consumabili & Ricarico Standard</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="setting-spool-cost" data-i18n="pref-spool-cost-label">Costo Bobina Standard (€)</label>
+                                    <input type="number" id="setting-spool-cost" min="0.01" step="0.01" value="20.00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-spool-weight" data-i18n="pref-spool-weight-label">Peso Bobina Standard (g)</label>
+                                    <input type="number" id="setting-spool-weight" min="1" step="1" value="1000">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="setting-markup-default" data-i18n="pref-markup-label">Fattore di Ricarico Predefinito (Es. 1x3)</label>
+                                <div class="range-container">
+                                    <input type="range" id="setting-markup-default" min="1" max="10" step="0.1" value="3.0">
+                                    <span class="range-value" id="setting-markup-default-val">3.0x</span>
+                                </div>
+                                <p class="input-hint" data-i18n="pref-markup-hint">Questo moltiplica il costo totale di produzione per ottenere il prezzo finale (es. ricarico del 3x).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Electricity -->
+                    <div class="card col-2-wide">
+                        <div class="card-header">
+                            <div class="header-icon icon-energy" style="color: var(--accent);">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                </svg>
+                            </div>
+                            <h3 data-i18n="pref-energy-title">Consumo Energetico</h3>
+                        </div>
+                        <div class="card-body form-row-3">
+                            <div class="form-group">
+                                <label for="setting-printer-power" data-i18n="pref-energy-power-label">Potenza Media Stampante (W)</label>
+                                <input type="number" id="setting-printer-power" min="0" step="5" value="150">
+                                <p class="input-hint" data-i18n="pref-energy-power-hint">Molte stampanti desktop consumano mediamente tra i 100W e i 250W.</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-energy-cost" data-i18n="pref-energy-cost-label">Costo Energia (€/kWh)</label>
+                                <input type="number" id="setting-energy-cost" min="0" step="0.01" value="0.25">
+                                <p class="input-hint" data-i18n="pref-energy-cost-hint">Controlla la tua bolletta (solitamente tra €0.20 e €0.40 per kWh).</p>
+                            </div>
+                            <div class="form-group val-preview-group">
+                                <label data-i18n="pref-energy-hourly">Costo Energia Orario Calcolato</label>
+                                <div class="value-preview-text" id="calc-energy-hourly">€ 0,038 / ora</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 4: Printers Profiles Management -->
+                    <div class="card col-2-wide" style="margin-top: 20px;">
+                        <div class="card-header">
+                            <div class="header-icon icon-hardware" style="color: var(--accent);">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                                </svg>
+                            </div>
+                            <h3 data-i18n="pref-profiles-title">Profili Stampanti 3D</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="section-desc" data-i18n="pref-profiles-desc">Configura e gestisci le tue stampanti. Ciascuna stampante ha valori specifici per il calcolo dell'ammortamento orario e del consumo energetico.</p>
+                            
+                            <form id="printer-form" class="calc-form" style="margin-bottom: 24px;">
+                                <div class="form-group" style="margin-bottom: 12px;">
+                                    <label for="printer-select-profile" data-i18n="printer-select-label">Seleziona Modello Stampante</label>
+                                    <select id="printer-select-profile" required>
+                                        <option value="" disabled selected data-i18n="printer-select-placeholder">-- Seleziona stampante --</option>
+                                        <option value="bambu-p1s">Bambu Lab P1S</option>
+                                        <option value="bambu-x1c">Bambu Lab X1C</option>
+                                        <option value="bambu-a1">Bambu Lab A1</option>
+                                        <option value="bambu-a1-mini">Bambu Lab A1 Mini</option>
+                                        <option value="creality-ender3v3">Creality Ender 3 V3</option>
+                                        <option value="creality-k1">Creality K1 / K1 Max</option>
+                                        <option value="prusa-mk4">Prusa MK4</option>
+                                        <option value="prusa-mini">Prusa MINI+</option>
+                                        <option value="elegoo-nep4">Elegoo Neptune 4</option>
+                                        <option value="anycubic-k3">Anycubic Kobra 3</option>
+                                        <option value="custom" data-i18n="printer-select-custom">Altra stampante (Specifiche personalizzate)...</option>
+                                    </select>
+                                </div>
+                                <div id="printer-specs-wrapper" style="display: none; margin-top: 12px;">
+                                    <div class="form-row-3">
+                                        <div class="form-group">
+                                            <label for="printer-name" data-i18n="printer-name-label">Nome Stampante</label>
+                                            <input type="text" id="printer-name" data-i18n-placeholder="printer-name-placeholder" placeholder="Es. Bambu Lab X1C" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="printer-cost" data-i18n="printer-cost-label">Costo Stampante (€)</label>
+                                            <input type="number" id="printer-cost" data-i18n-placeholder="printer-cost-placeholder" min="0" step="1" placeholder="Es. 1200" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="printer-lifetime" data-i18n="printer-lifetime-label">Vita Utile (ore)</label>
+                                            <input type="number" id="printer-lifetime" data-i18n-placeholder="printer-lifetime-placeholder" min="1" step="1" placeholder="Es. 8000" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row" style="margin-top: 12px; align-items: flex-end;">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="printer-power" data-i18n="printer-power-label">Potenza Media (W)</label>
+                                            <input type="number" id="printer-power" data-i18n-placeholder="printer-power-placeholder" min="0" step="5" placeholder="Es. 200" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary" id="save-printer-btn" style="padding: 10px 20px; font-size: 0.9rem; height: 45px;" data-i18n="btn-add-printer">Aggiungi</button>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <hr class="card-divider" style="margin: 20px 0;">
+
+                            <div class="table-wrapper">
+                                <table class="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="pref-th-name">Nome Stampante</th>
+                                            <th data-i18n="pref-th-cost">Costo (€)</th>
+                                            <th data-i18n="pref-th-lifetime">Vita (h)</th>
+                                            <th data-i18n="pref-th-power">Potenza (W)</th>
+                                            <th style="text-align: right;" data-i18n="pref-th-actions">Azioni</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="printers-tbody">
+                                        <!-- Dynamically populated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button class="btn btn-secondary" id="reset-settings-btn" data-i18n="btn-reset-pref">Ripristina Valori Iniziali</button>
+                    <button class="btn btn-primary" id="save-settings-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        <span data-i18n="btn-save-pref">Salva Configurazione</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 6: SETTINGS -->
+            <section id="settings-tab" class="tab-content">
+                <header class="content-header">
+                    <div>
+                        <h1 data-i18n="settings-title">Impostazioni di Sistema</h1>
+                        <p class="subtitle" data-i18n="settings-subtitle">Gestisci il tuo profilo utente, le opzioni di localizzazione e i backup dei dati.</p>
+                    </div>
+                </header>
+
+                <div class="settings-tab-layout">
+                    <!-- Card 1: User Profile -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="header-icon icon-profile" style="color: var(--accent);">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <h3 data-i18n="settings-profile-title">Profilo Utente</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="section-desc" data-i18n="settings-profile-desc">Modifica il tuo nome per personalizzare il saluto nell'applicazione.</p>
+                            <div class="form-group">
+                                <label for="setting-user-name" data-i18n="settings-username-label">Nome Utente</label>
+                                <input type="text" id="setting-user-name" data-i18n-placeholder="setting-user-name-placeholder" placeholder="Il tuo nome">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Language Selection -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="header-icon icon-lang" style="color: var(--accent);">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                </svg>
+                            </div>
+                            <h3 data-i18n="settings-lang-title">Lingua dell'Applicazione</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="section-desc" data-i18n="settings-lang-desc">Scegli la tua lingua preferita. L'interfaccia si aggiornerà istantaneamente.</p>
+                            <div style="display: flex; gap: 12px; margin-top: 16px;">
+                                <button type="button" class="lang-btn" data-lang="it" style="flex: 1; justify-content: center; height: 45px;">🇮🇹 Italiano</button>
+                                <button type="button" class="lang-btn" data-lang="en" style="flex: 1; justify-content: center; height: 45px;">🇬🇧 English</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Data Management & Backup -->
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-header">
+                            <div class="header-icon icon-database" style="color: var(--accent);">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                                    <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>
+                                </svg>
+                            </div>
+                            <h3 data-i18n="settings-backup-title">Gestione Dati & Backup</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="section-desc" data-i18n="settings-backup-desc">Esporta o importa tutti i dati dell'applicazione (bobine, progetti, vendite) in formato JSON.</p>
+                            <div style="display: flex; gap: 16px; margin-top: 16px;">
+                                <button class="btn btn-secondary" id="export-data-btn" style="flex: 1; height: 45px; justify-content: center;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 15 17 10"></polyline>
+                                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                    <span data-i18n="btn-export-backup">Esporta Database (JSON)</span>
+                                </button>
+                                <button class="btn btn-secondary" id="import-data-btn" style="flex: 1; height: 45px; justify-content: center;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <span data-i18n="btn-import-backup">Importa Database (JSON)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Danger Zone -->
+                    <div class="card col-2-wide" style="grid-column: span 2; border-color: rgba(239, 68, 68, 0.3);">
+                        <div class="card-header" style="border-bottom-color: rgba(239, 68, 68, 0.15);">
+                            <div class="header-icon icon-danger" style="color: #ef4444;">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                            <h3 style="color: #ef4444;" data-i18n="settings-danger-title">Zona di Pericolo</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="section-desc" style="color: var(--text-secondary);" data-i18n="settings-danger-desc">
+                                Questa operazione eliminerà permanentemente tutti i progetti, bobine, stampanti e vendite, riportando l'applicazione allo stato iniziale.
+                            </p>
+                            <button type="button" class="btn btn-destructive" id="factory-reset-btn" style="margin-top: 16px; width: 100%; height: 48px; font-weight: 600;" data-i18n="btn-factory-reset">
+                                Ripristina Dati di Fabbrica
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-actions" style="margin-top: 24px;">
+                    <button class="btn btn-primary" id="save-app-settings-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        <span data-i18n="btn-save-settings">Salva Impostazioni</span>
+                    </button>
+                </div>
+
+            <!-- TAB 6: PRIVACY & DATA SECURITY -->
+            <section id="privacy-tab" class="tab-content">
+                <header class="content-header">
+                    <div class="header-title">
+                        <h1 data-i18n="privacy-title">Privacy & Sicurezza dei Dati</h1>
+                        <p class="subtitle" data-i18n="privacy-subtitle">L'applicazione è progettata per operare in modo locale, trasparente e sicuro.</p>
+                    </div>
+                </header>
+
+                <div class="privacy-container">
+                    <!-- Hero Status Card -->
+                    <div class="privacy-hero">
+                        <div class="privacy-hero-text">
+                            <h1 data-i18n="privacy-hero-title">100% Offline & Privato</h1>
+                            <p data-i18n="privacy-hero-desc">Tutti i calcoli, i costi, le bobine configurate e lo storico delle vendite rimangono memorizzati esclusivamente sul tuo computer. Non inviamo dati personali a nessun server esterno, mantenendo la tua privacy al sicuro da qualsiasi tracciamento online.</p>
+                        </div>
+                        <div class="privacy-status-shield">
+                            <div class="shield-icon-container">
+                                <div class="shield-pulse"></div>
+                                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg>
+                            </div>
+                            <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-primary);" data-i18n="privacy-shield-status">STATO SICUREZZA</span>
+                            <span class="status-badge-local">
+                                <span class="dot" style="width: 8px; height: 8px; background-color: var(--color-energy); border-radius: 50%; display: inline-block; margin-right: 4px; box-shadow: 0 0 8px var(--color-energy);"></span>
+                                <span data-i18n="privacy-shield-local">Locale & Protetto</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Security Pillars Grid -->
+                    <div class="privacy-grid">
+                        <div class="privacy-card">
+                            <div class="privacy-card-icon">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                                </svg>
+                            </div>
+                            <h3>Database Locale SQLite</h3>
+                            <p>Tutte le impostazioni fisse, i profili delle stampanti, l'inventario delle bobine e lo storico dei progetti/vendite vengono scritti in un database SQLite locale protetto.</p>
+                        </div>
+
+                        <div class="privacy-card">
+                            <div class="privacy-card-icon">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 11.03V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9"></path>
+                                    <polyline points="22 2 15 2 15 9"></polyline>
+                                    <line x1="10" y1="14" x2="22" y2="2"></line>
+                                </svg>
+                            </div>
+                            <h3>Zero Connessioni</h3>
+                            <p>L'applicazione non effettua richieste HTTP esterne, non scarica file da internet durante l'uso e non richiede credenziali o account utente.</p>
+                        </div>
+
+                        <div class="privacy-card">
+                            <div class="privacy-card-icon">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                                    <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                                </svg>
+                            </div>
+                            <h3>Nessuna Telemetria</h3>
+                            <p>Non raccogliamo statistiche di utilizzo, report di crash remoti o log di attività. Non ci sono cookie di tracciamento o pixel analitici incorporati.</p>
+                        </div>
+
+                        <div class="privacy-card">
+                            <div class="privacy-card-icon">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </div>
+                            <h3>Controllo e Backup</h3>
+                            <p>Puoi effettuare in qualsiasi momento backup completi esportando i tuoi dati in file JSON ripristinabili, oppure scaricare i report in formato CSV.</p>
+                        </div>
+                    </div>
+
+                    <!-- Technical Storage Location -->
+                    <div class="privacy-details-card">
+                        <h3 style="color: var(--text-primary); font-weight: 600; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            Dove sono salvati i dati?
+                        </h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+                            Il file del database SQLite (`database.db`) in cui risiedono tutte le informazioni salvate (progetti, stampanti, bobine e vendite) si trova nel percorso standard di sistema protetto per le applicazioni macOS:
+                        </p>
+                        <div class="db-path-box">
+                            ~/Library/Application Support/CalcolatoreStampa3D/database.db
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.82rem; margin-top: 10px; font-style: italic;">
+                            Nota: La cartella "Library" (Libreria) è nascosta di default dal sistema macOS. Puoi accedervi premendo "Opzione (Alt)" nel menu "Vai" del Finder.
+                        </p>
+                    </div>
+
+                    <!-- FAQ Accordion -->
+                    <div class="faq-section">
+                        <h3>Domande Frequenti</h3>
+                        <div class="faq-accordion">
+                            <details class="faq-item">
+                                <summary>I miei dati o contatti personali vengono trasmessi a terzi?</summary>
+                                <div class="faq-content">
+                                    No. L'applicazione funziona completamente offline e non contiene codici di terze parti per la pubblicità o l'analisi dei dati. Qualsiasi informazione inserita (nome del modello, foto, prezzi e quantità) non lascerà mai il tuo computer.
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Posso utilizzare il calcolatore senza essere connesso a Internet?</summary>
+                                <div class="faq-content">
+                                    Sì, l'applicazione è progettata per essere totalmente offline ed è autonoma al 100%. L'intera logica di calcolo dei costi (energia, ammortamento stampante, consumo filo) e la gestione dello storico avvengono sul processore locale senza bisogno di rete.
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Come posso effettuare un backup o spostare i miei dati?</summary>
+                                <div class="faq-content">
+                                    Nello tab "Storico & Statistiche" sono presenti i pulsanti per esportare ed importare il database in formato JSON. Questo file può essere conservato come copia di sicurezza o caricato sull'applicazione installata su un altro computer per sincronizzare il lavoro.
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Come faccio a eliminare in modo definitivo tutti i dati?</summary>
+                                <div class="faq-content">
+                                    Trattandosi di file memorizzati localmente, puoi rimuovere tutte le tracce eliminando la cartella di sistema dell'applicazione situata in:
+                                    <br>
+                                    <code>~/Library/Application Support/CalcolatoreStampa3D/</code>
+                                    <br><br>
+                                    Cancellando questa cartella, verranno eliminati definitivamente il database SQLite ed eventuali foto di archivio collegate ai progetti.
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- App Credits Card -->
+                    <div class="privacy-details-card" style="margin-top: 10px; border-color: rgba(250, 204, 21, 0.15);">
+                        <h3 style="color: var(--text-primary); font-weight: 600; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 8a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3"></path>
+                            </svg>
+                            Diritti d'Autore & Riconoscimenti
+                        </h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+                            Questo software è distribuito gratuitamente. Tutti i diritti di design, architettura dell'applicazione e codice appartengono all'autore.
+                        </p>
+                        <div style="background: rgba(250, 204, 21, 0.03); border: 1px dashed rgba(250, 204, 21, 0.15); border-radius: var(--radius-sm); padding: 16px; margin-top: 12px; display: flex; align-items: center; gap: 14px;">
+                            <div style="color: var(--accent); display: flex; align-items: center;">
+                                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div>
+                                <p style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem; margin-bottom: 2px;">
+                                    Creato da Alessio Carbone
+                                </p>
+                                <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4;">
+                                    Sviluppato con orgoglio in collaborazione e con l'aiuto di <strong>Gemini (Google DeepMind)</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+
+
+    <!-- Welcome Setup Overlay (First Startup Only) -->
+    <div id="welcome-overlay" class="welcome-overlay" style="display: none;">
+        <div class="welcome-card">
+            <div class="welcome-header">
+                <div class="welcome-logo">
+                    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <h1 data-i18n="welcome-title">Configurazione Iniziale</h1>
+                <p data-i18n="welcome-subtitle">Inserisci i tuoi parametri standard per configurare il programma sul tuo Mac.</p>
+            </div>
+
+            <form id="welcome-form" class="calc-form">
+                <div class="form-group">
+                    <label for="welcome-username" data-i18n="welcome-username-label">Come ti chiami?</label>
+                    <input type="text" id="welcome-username" data-i18n-placeholder="welcome-username-placeholder" placeholder="Es. Mario Rossi" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="welcome-printer-select" data-i18n="welcome-printer-select-label">Seleziona la tua Stampante 3D</label>
+                    <select id="welcome-printer-select" required>
+                        <option value="" disabled selected data-i18n="welcome-printer-select-placeholder">-- Seleziona stampante --</option>
+                        <option value="bambu-p1s">Bambu Lab P1S</option>
+                        <option value="bambu-x1c">Bambu Lab X1C</option>
+                        <option value="bambu-a1">Bambu Lab A1</option>
+                        <option value="bambu-a1-mini">Bambu Lab A1 Mini</option>
+                        <option value="creality-ender3v3">Creality Ender 3 V3</option>
+                        <option value="creality-k1">Creality K1 / K1 Max</option>
+                        <option value="prusa-mk4">Prusa MK4</option>
+                        <option value="prusa-mini">Prusa MINI+</option>
+                        <option value="elegoo-nep4">Elegoo Neptune 4</option>
+                        <option value="anycubic-k3">Anycubic Kobra 3</option>
+                        <option value="custom" data-i18n="welcome-printer-select-custom">Altra stampante (Specifiche personalizzate)...</option>
+                    </select>
+                </div>
+
+                <div id="welcome-printer-specs-wrapper" style="margin-top: 12px; display: none;">
+                    <h3 style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; font-weight: 600; border-bottom: 1px solid var(--border-neutral); padding-bottom: 6px;" data-i18n="welcome-specs-title">Specifiche Stampante</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="welcome-printer-name" data-i18n="welcome-printer-name-label">Nome Stampante</label>
+                            <input type="text" id="welcome-printer-name" data-i18n-placeholder="welcome-printer-name-placeholder" placeholder="Es. Mia Stampante" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="welcome-printer-cost" data-i18n="welcome-printer-cost-label">Costo Stampante (€)</label>
+                            <input type="number" id="welcome-printer-cost" data-i18n-placeholder="welcome-printer-cost-placeholder" min="0" step="1" placeholder="Es. 500" required>
+                        </div>
+                    </div>
+                    <div class="form-row" style="margin-top: 12px;">
+                        <div class="form-group">
+                            <label for="welcome-printer-lifetime" data-i18n="welcome-printer-lifetime-label">Vita Utile (ore)</label>
+                            <input type="number" id="welcome-printer-lifetime" data-i18n-placeholder="welcome-printer-lifetime-placeholder" min="1" step="1" placeholder="Es. 5000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="welcome-printer-power" data-i18n="welcome-printer-power-label">Potenza Media (W)</label>
+                            <input type="number" id="welcome-printer-power" data-i18n-placeholder="welcome-printer-power-placeholder" min="0" step="1" placeholder="Es. 150" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top: 12px;">
+                    <div class="form-group">
+                        <label for="welcome-markup" data-i18n="welcome-markup-label">Moltiplicatore Ricarico Predefinito</label>
+                        <select id="welcome-markup" required>
+                            <option value="2.0" data-i18n="welcome-markup-option-base">2.0x (Rapporto base)</option>
+                            <option value="3.0" selected data-i18n="welcome-markup-option-std">3.0x (Standard consigliato)</option>
+                            <option value="4.0" data-i18n="welcome-markup-option-high">4.0x (Ricarico alto)</option>
+                            <option value="5.0" data-i18n="welcome-markup-option-prem">5.0x (Premium / Lusso)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="welcome-energy" data-i18n="welcome-energy-label">Costo Energia (€/kWh)</label>
+                        <input type="number" id="welcome-energy" data-i18n-placeholder="welcome-energy-placeholder" min="0" step="0.01" value="0.25" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary welcome-submit-btn" style="margin-top: 24px; height: 50px;" data-i18n="welcome-submit-btn">
+                    Inizia ad Usare il Programma
+                </button>
+            </form>
+            <div class="welcome-lang-banner">
+                <button type="button" class="lang-btn active" data-lang="it">🇮🇹 Italiano</button>
+                <button type="button" class="lang-btn" data-lang="en">🇬🇧 English</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <span id="toast-message">Impostazioni salvate!</span>
+    </div>
+
+    <!-- Load scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
