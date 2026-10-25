@@ -1,6 +1,6 @@
 # Calcolatore Costi Stampa 3D 🖨️💰
 
-Un'applicazione desktop nativa per macOS, professionale e interamente **offline**, progettata per calcolare con precisione industriale i costi di produzione e vendita delle stampe 3D. 
+Applicazione desktop per macOS che calcola i costi e tiene traccia delle vendite e delle stampe 3D. È interamente **offline** e progettata per calcolare con precisione i costi di produzione.
 
 L'applicazione presenta un design moderno in stile industriale **Giallo & Nero**, grafici SVG interattivi, gestione avanzata dell'inventario delle bobine, storicizzazione dei progetti con link e foto caricate con compressione automatica client-side.
 
