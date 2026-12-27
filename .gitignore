@@ -7,11 +7,22 @@ lib/
 include/
 pyvenv.cfg
 
+# Local configuration and data
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
 # PyInstaller / Build Artifacts
 build/
 dist/
 *.pyc
 __pycache__/
+*.app/
+*.dmg
 
 # OS files
 .DS_Store
