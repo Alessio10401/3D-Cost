@@ -15,9 +15,14 @@ let settings = {
 let history = [];
 let spools = [];
 let sales = [];
+let currentSalesMonthFilter = 'all';
 let printers = [];
+let prints = [];
+let activeSpoolsStockFilter = 'all';
+let activePrintsStockFilter = 'all';
 let currentProjectImageData = null;
 let editingProjectId = null;
+let editingPrintId = null;
 let overrideRetailPrice = null;
 
 // -------------------------------------------------------------
@@ -26,13 +31,17 @@ let overrideRetailPrice = null;
 const translations = {
     it: {
         // Sidebar
-        "nav-calculator": "Calcolatore",
+        "nav-calculator": "Pagina Iniziale",
         "nav-history": "Storico & Statistiche",
         "nav-spools": "Magazzino Bobine",
+        "nav-prints": "Magazzino Stampe",
         "nav-sales": "Vendita",
         "nav-preferences": "Preferenze",
         "nav-settings": "Impostazioni",
         "nav-privacy": "Privacy & Sicurezza",
+        "subnav-preferences": "Preferenze Costi",
+        "subnav-system": "Sistema & Backup",
+        "subnav-privacy": "Privacy & Sicurezza",
         "sidebar-credit": "Sviluppato da <strong>Alessio Carbone</strong> con l'aiuto di <strong>Gemini</strong>",
         "sidebar-offline": "Offline Ready",
         
@@ -143,6 +152,13 @@ const translations = {
         "sales-preview-suggested": "Prezzo Suggerito:",
         "sales-btn-register": "Registra Vendita",
         "sales-list-title": "Storico Vendite",
+        "sales-filter-all": "Tutte",
+        "sales-filter-this-month": "Questo Mese",
+        "sales-filter-prev-month": "Mese Scorso",
+        "sales-filter-all-option": "Tutti i periodi",
+        "sales-period-all": "Tutto lo storico",
+        "sales-empty-filtered": "Nessuna vendita registrata nel periodo selezionato.",
+        "sales-btn-show-all": "Mostra Tutte le Vendite",
         "sales-th-photo": "Foto",
         "sales-th-name": "Nome Progetto",
         "sales-th-cost": "Costo Prod.",
@@ -277,17 +293,46 @@ const translations = {
         "toast-csv-export-success": "Report vendite CSV esportato con successo!",
         "toast-price-update-error": "Errore durante l'aggiornamento del prezzo!",
         "toast-sale-removed": "Vendita eliminata!",
-        "toast-sale-remove-error": "Errore durante l'eliminazione della vendita!"
+        "toast-sale-remove-error": "Errore durante l'eliminazione della vendita!",
+
+        // Prints tab
+        "prints-title": "Magazzino Stampe",
+        "prints-subtitle": "Gestisci le stampe pronte in magazzino, monitora le quantità per colore.",
+        "prints-add-title": "Aggiungi Nuova Stampa",
+        "prints-select-project-label": "Seleziona Progetto o inserisci Nome",
+        "prints-project-search-placeholder": "Cerca progetto o inserisci nome...",
+        "prints-color-label": "Colore",
+        "prints-quantity-label": "Quantità",
+        "prints-btn-save": "Aggiungi a Magazzino",
+        "prints-list-title": "Stampe in Inventario",
+        "prints-th-photo": "Foto",
+        "prints-th-name": "Progetto / Nome",
+        "prints-th-color": "Colore",
+        "prints-th-quantity": "Quantità",
+        "prints-th-value": "Valore Unitario",
+        "prints-th-actions": "Azioni",
+        "prints-empty": "Nessuna stampa registrata nel magazzino. Aggiungine una a sinistra.",
+        "toast-print-added": "Stampa aggiunta al magazzino!",
+        "toast-print-error": "Errore durante il salvataggio della stampa!",
+        "toast-print-removed": "Stampa rimossa dal magazzino!",
+        "toast-print-remove-error": "Errore durante la rimozione della stampa!",
+        "prints-stat-total-qty": "Articoli in Magazzino",
+        "prints-stat-total-cost": "Valore Produzione",
+        "prints-stat-total-value": "Valore di Vendita"
     },
     en: {
         // Sidebar
-        "nav-calculator": "Calculator",
+        "nav-calculator": "Home Page",
         "nav-history": "History & Stats",
         "nav-spools": "Spools Inventory",
+        "nav-prints": "Prints Inventory",
         "nav-sales": "Sales Ledger",
         "nav-preferences": "Preferences",
         "nav-settings": "Settings",
         "nav-privacy": "Privacy & Security",
+        "subnav-preferences": "Cost Preferences",
+        "subnav-system": "System & Backup",
+        "subnav-privacy": "Privacy & Security",
         "sidebar-credit": "Developed by <strong>Alessio Carbone</strong> with help from <strong>Gemini</strong>",
         "sidebar-offline": "Offline Ready",
         
@@ -398,6 +443,13 @@ const translations = {
         "sales-preview-suggested": "Suggested Price:",
         "sales-btn-register": "Register Sale",
         "sales-list-title": "Sales History",
+        "sales-filter-all": "All",
+        "sales-filter-this-month": "This Month",
+        "sales-filter-prev-month": "Last Month",
+        "sales-filter-all-option": "All periods",
+        "sales-period-all": "All time",
+        "sales-empty-filtered": "No sales registered in the selected period.",
+        "sales-btn-show-all": "Show All Sales",
         "sales-th-photo": "Photo",
         "sales-th-name": "Project Name",
         "sales-th-cost": "Prod. Cost",
@@ -532,7 +584,32 @@ const translations = {
         "toast-csv-export-success": "Sales CSV report successfully exported!",
         "toast-price-update-error": "Error updating the price!",
         "toast-sale-removed": "Sale deleted!",
-        "toast-sale-remove-error": "Error deleting the sale!"
+        "toast-sale-remove-error": "Error deleting the sale!",
+
+        // Prints tab
+        "prints-title": "Prints Inventory",
+        "prints-subtitle": "Manage printed items in stock, track quantities by color.",
+        "prints-add-title": "Add New Print",
+        "prints-select-project-label": "Select Project or enter Name",
+        "prints-project-search-placeholder": "Search project or enter name...",
+        "prints-color-label": "Color",
+        "prints-quantity-label": "Quantity",
+        "prints-btn-save": "Add to Stock",
+        "prints-list-title": "Prints in Inventory",
+        "prints-th-photo": "Photo",
+        "prints-th-name": "Project / Name",
+        "prints-th-color": "Color",
+        "prints-th-quantity": "Quantity",
+        "prints-th-value": "Unit Value",
+        "prints-th-actions": "Actions",
+        "prints-empty": "No prints registered in stock. Add one on the left.",
+        "toast-print-added": "Print added to stock!",
+        "toast-print-error": "Error saving the print!",
+        "toast-print-removed": "Print removed from stock!",
+        "toast-print-remove-error": "Error removing the print!",
+        "prints-stat-total-qty": "Items in Stock",
+        "prints-stat-total-cost": "Production Value",
+        "prints-stat-total-value": "Retail Value"
     }
 };
 
@@ -603,6 +680,8 @@ const importDataBtn = document.getElementById('import-data-btn');
 const spoolForm = document.getElementById('spool-form');
 const spoolBrandInput = document.getElementById('spool-brand');
 const spoolMaterialInput = document.getElementById('spool-material');
+const spoolColorInput = document.getElementById('spool-color');
+const spoolQuantityInput = document.getElementById('spool-quantity');
 const spoolWeightInput = document.getElementById('spool-weight');
 const spoolCostInput = document.getElementById('spool-cost');
 const spoolLinkInput = document.getElementById('spool-link');
@@ -653,6 +732,19 @@ const salePreviewCost = document.getElementById('sale-preview-cost');
 const salePreviewSuggested = document.getElementById('sale-preview-suggested');
 const salesTbody = document.getElementById('sales-tbody');
 
+// Prints DOM Elements
+const printForm = document.getElementById('print-form');
+const printProjectSearch = document.getElementById('print-project-search');
+const printProjectId = document.getElementById('print-project-id');
+const printAutocompleteSuggestions = document.getElementById('print-autocomplete-suggestions');
+const printColorInput = document.getElementById('print-color');
+const printQuantityInput = document.getElementById('print-quantity');
+const printsTbody = document.getElementById('prints-tbody');
+const searchPrints = document.getElementById('search-prints');
+const statPrintsTotalQty = document.getElementById('stat-prints-total-qty');
+const statPrintsTotalCost = document.getElementById('stat-prints-total-cost');
+const statPrintsTotalValue = document.getElementById('stat-prints-total-value');
+
 // Sales Dashboard DOM Elements
 const moodFaceWrapper = document.getElementById('mood-face-wrapper');
 const moodMouth = document.getElementById('mood-mouth');
@@ -680,7 +772,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setupSpoolsEvents();
     setupHistoryEvents();
     setupSalesEvents();
+    setupPrintsEvents();
     setupWelcomeEvents();
+    setupSubTabNavigation();
     
     // Check if pywebview is available, otherwise mock it for standard browser compatibility
     if (window.pywebview && window.pywebview.api) {
@@ -711,7 +805,12 @@ function setupMockApi() {
             },
             get_spools: async () => {
                 const saved = localStorage.getItem('3d_cost_spools');
-                return saved ? JSON.parse(saved) : [];
+                const list = saved ? JSON.parse(saved) : [];
+                return list.map(s => ({
+                    ...s,
+                    color: s.color || '',
+                    quantity: s.quantity !== undefined ? s.quantity : 1
+                }));
             },
             add_spool: async (spool) => {
                 const saved = localStorage.getItem('3d_cost_spools');
@@ -721,12 +820,53 @@ function setupMockApi() {
                 localStorage.setItem('3d_cost_spools', JSON.stringify(list));
                 return true;
             },
+            update_spool_quantity: async (id, qty) => {
+                const saved = localStorage.getItem('3d_cost_spools');
+                if (saved) {
+                    let list = JSON.parse(saved);
+                    const spool = list.find(s => s.id === id);
+                    if (spool) spool.quantity = qty;
+                    localStorage.setItem('3d_cost_spools', JSON.stringify(list));
+                }
+                return true;
+            },
             delete_spool: async (id) => {
                 const saved = localStorage.getItem('3d_cost_spools');
                 if (saved) {
                     let list = JSON.parse(saved);
                     list = list.filter(s => s.id !== id);
                     localStorage.setItem('3d_cost_spools', JSON.stringify(list));
+                }
+                return true;
+            },
+            get_prints: async () => {
+                const saved = localStorage.getItem('3d_cost_prints');
+                return saved ? JSON.parse(saved) : [];
+            },
+            add_print: async (print_item) => {
+                const saved = localStorage.getItem('3d_cost_prints');
+                let list = saved ? JSON.parse(saved) : [];
+                list = list.filter(p => p.id !== print_item.id);
+                list.push(print_item);
+                localStorage.setItem('3d_cost_prints', JSON.stringify(list));
+                return true;
+            },
+            update_print_quantity: async (id, qty) => {
+                const saved = localStorage.getItem('3d_cost_prints');
+                if (saved) {
+                    let list = JSON.parse(saved);
+                    const item = list.find(p => p.id === id);
+                    if (item) item.quantity = qty;
+                    localStorage.setItem('3d_cost_prints', JSON.stringify(list));
+                }
+                return true;
+            },
+            delete_print: async (id) => {
+                const saved = localStorage.getItem('3d_cost_prints');
+                if (saved) {
+                    let list = JSON.parse(saved);
+                    list = list.filter(p => p.id !== id);
+                    localStorage.setItem('3d_cost_prints', JSON.stringify(list));
                 }
                 return true;
             },
@@ -841,6 +981,7 @@ function setupMockApi() {
                     if (data.history) localStorage.setItem('3d_cost_history', JSON.stringify(data.history));
                     if (data.sales) localStorage.setItem('3d_cost_sales', JSON.stringify(data.sales));
                     if (data.printers) localStorage.setItem('3d_cost_printers', JSON.stringify(data.printers));
+                    if (data.prints) localStorage.setItem('3d_cost_prints', JSON.stringify(data.prints));
                     return { success: true };
                 } catch(e) {
                     return { success: false, error: "JSON non valido" };
@@ -852,6 +993,7 @@ function setupMockApi() {
                 localStorage.removeItem('3d_cost_history');
                 localStorage.removeItem('3d_cost_sales');
                 localStorage.removeItem('3d_cost_printers');
+                localStorage.removeItem('3d_cost_prints');
                 return { success: true };
             },
             get_printers: async () => {
@@ -878,11 +1020,12 @@ function setupMockApi() {
                 }
                 return true;
             },
-            export_sales_csv: async () => {
+            export_sales_csv: async (monthFilter = 'all') => {
                 const dataStr = "data:text/csv;charset=utf-8,ID;Nome;Costo\n";
                 const downloadAnchor = document.createElement('a');
                 downloadAnchor.setAttribute("href", dataStr);
-                downloadAnchor.setAttribute("download", `sales_mock.csv`);
+                const suffix = monthFilter && monthFilter !== 'all' ? `_${monthFilter}` : '';
+                downloadAnchor.setAttribute("download", `sales_mock${suffix}.csv`);
                 document.body.appendChild(downloadAnchor);
                 downloadAnchor.click();
                 downloadAnchor.remove();
@@ -898,6 +1041,7 @@ async function initializeAppState() {
     await loadSpools();
     await loadHistory();
     await loadSales();
+    await loadPrints();
     
     // Check if first startup is completed
     if (!settings.firstStartupCompleted) {
@@ -914,8 +1058,10 @@ async function initializeAppState() {
     renderHistory();
     renderSpools();
     populateSaleProjectDropdown();
+    renderSalesMonthFilterOptions();
     renderSales();
     renderSalesDashboard();
+    renderPrints();
 }
 
 // Toast notification helper
@@ -935,6 +1081,33 @@ function setupTabNavigation() {
         tab.addEventListener('click', () => {
             const targetTab = tab.getAttribute('data-tab');
             switchToTab(targetTab);
+        });
+    });
+}
+
+function setupSubTabNavigation() {
+    const subTabBtns = document.querySelectorAll('.sub-tab-btn');
+    const subTabContents = document.querySelectorAll('.subtab-content');
+
+    subTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetSubTab = btn.getAttribute('data-subtab');
+            
+            subTabBtns.forEach(b => {
+                if (b.getAttribute('data-subtab') === targetSubTab) {
+                    b.classList.add('active');
+                } else {
+                    b.classList.remove('active');
+                }
+            });
+
+            subTabContents.forEach(content => {
+                if (content.id === `subtab-${targetSubTab}`) {
+                    content.classList.add('active');
+                } else {
+                    content.classList.remove('active');
+                }
+            });
         });
     });
 }
@@ -964,8 +1137,11 @@ function switchToTab(tabId) {
         loadSpools().then(() => renderSpools());
     } else if (tabId === 'sales') {
         populateSaleProjectDropdown();
+        renderSalesMonthFilterOptions();
         renderSales();
         renderSalesDashboard();
+    } else if (tabId === 'prints') {
+        loadPrints().then(() => renderPrints());
     }
 }
 
@@ -1006,6 +1182,9 @@ function applyLanguage(lang) {
     
     // Rerender lists/views to reflect the active language
     updateHeaderGreeting();
+    renderSalesMonthFilterOptions();
+    renderSales();
+    renderSalesDashboard();
 }
 
 // -------------------------------------------------------------
@@ -1095,6 +1274,37 @@ function updateSettingsPreviews() {
 async function loadSpools() {
     try {
         spools = await window.pywebview.api.get_spools();
+        
+        // Self-migration for old spools
+        for (let s of spools) {
+            let updated = false;
+            
+            // If color is not defined, try to extract it from material
+            if (!s.color) {
+                const parts = s.material.trim().split(/\s+/);
+                if (parts.length > 1) {
+                    s.color = parts.slice(1).join(' ');
+                    s.material = parts[0];
+                } else {
+                    s.color = 'Standard';
+                }
+                updated = true;
+            }
+            
+            // Ensure quantity is defined
+            if (s.quantity === undefined || s.quantity === null) {
+                s.quantity = 1;
+                updated = true;
+            }
+            
+            if (updated) {
+                try {
+                    await window.pywebview.api.add_spool(s);
+                } catch(err) {
+                    console.error("Failed to save migrated spool", err);
+                }
+            }
+        }
     } catch (e) {
         console.error("Failed to load spools list", e);
         spools = [];
@@ -1126,7 +1336,9 @@ function populateSpoolDropdown() {
     spools.forEach(spool => {
         const option = document.createElement('option');
         option.value = spool.id;
-        option.textContent = `${spool.brand} - ${spool.material} (€${parseFloat(spool.cost).toFixed(2)} / ${spool.weight}g)`;
+        const colorStr = spool.color ? ` (${spool.color})` : '';
+        const qtyStr = spool.quantity > 1 ? ` x${spool.quantity}` : '';
+        option.textContent = `${spool.brand} - ${spool.material}${colorStr}${qtyStr} (€${parseFloat(spool.cost).toFixed(2)} / ${spool.weight}g)`;
         selectSpool.appendChild(option);
     });
 
@@ -2079,6 +2291,41 @@ function setupPrinterEvents() {
 // SPOOLS INVENTORY EVENTS & RENDERERS
 // -------------------------------------------------------------
 function setupSpoolsEvents() {
+    const filterSpoolsAll = document.getElementById('filter-spools-all');
+    const filterSpoolsAvailable = document.getElementById('filter-spools-available');
+    const filterSpoolsDepleted = document.getElementById('filter-spools-depleted');
+
+    const updateSpoolFiltersUI = () => {
+        [filterSpoolsAll, filterSpoolsAvailable, filterSpoolsDepleted].forEach(btn => {
+            if (btn) btn.classList.remove('active');
+        });
+        if (activeSpoolsStockFilter === 'all' && filterSpoolsAll) filterSpoolsAll.classList.add('active');
+        if (activeSpoolsStockFilter === 'available' && filterSpoolsAvailable) filterSpoolsAvailable.classList.add('active');
+        if (activeSpoolsStockFilter === 'depleted' && filterSpoolsDepleted) filterSpoolsDepleted.classList.add('active');
+    };
+
+    if (filterSpoolsAll) {
+        filterSpoolsAll.addEventListener('click', () => {
+            activeSpoolsStockFilter = 'all';
+            updateSpoolFiltersUI();
+            renderSpools();
+        });
+    }
+    if (filterSpoolsAvailable) {
+        filterSpoolsAvailable.addEventListener('click', () => {
+            activeSpoolsStockFilter = 'available';
+            updateSpoolFiltersUI();
+            renderSpools();
+        });
+    }
+    if (filterSpoolsDepleted) {
+        filterSpoolsDepleted.addEventListener('click', () => {
+            activeSpoolsStockFilter = 'depleted';
+            updateSpoolFiltersUI();
+            renderSpools();
+        });
+    }
+
     spoolForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -2086,6 +2333,8 @@ function setupSpoolsEvents() {
             id: 'spool_' + Date.now(),
             brand: spoolBrandInput.value.trim(),
             material: spoolMaterialInput.value.trim(),
+            color: spoolColorInput ? spoolColorInput.value.trim() : 'Standard',
+            quantity: spoolQuantityInput ? (parseInt(spoolQuantityInput.value) || 1) : 1,
             weight: parseInt(spoolWeightInput.value) || 1000,
             cost: parseFloat(spoolCostInput.value) || 20.00,
             link: spoolLinkInput.value.trim() || null
@@ -2100,6 +2349,8 @@ function setupSpoolsEvents() {
             // Reset Form
             spoolBrandInput.value = '';
             spoolMaterialInput.value = '';
+            if (spoolColorInput) spoolColorInput.value = '';
+            if (spoolQuantityInput) spoolQuantityInput.value = '1';
             spoolWeightInput.value = '1000';
             spoolCostInput.value = '';
             spoolLinkInput.value = '';
@@ -2112,13 +2363,66 @@ function setupSpoolsEvents() {
     });
 }
 
+let activeColorFilter = 'Tutti';
+
+function getSpoolColor(spool) {
+    return (spool.color || '').trim();
+}
+
+function renderColorFilters() {
+    const filterContainer = document.getElementById('spools-filter-container');
+    if (!filterContainer) return;
+    
+    filterContainer.innerHTML = '';
+    
+    // Get unique colors and counts
+    const colorCounts = {};
+    let totalCount = 0;
+    
+    spools.forEach(spool => {
+        const color = getSpoolColor(spool) || 'Standard';
+        const qty = spool.quantity !== undefined ? spool.quantity : 1;
+        colorCounts[color] = (colorCounts[color] || 0) + qty;
+        totalCount += qty;
+    });
+    
+    // Create 'Tutti' button
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = `color-filter-btn ${activeColorFilter === 'Tutti' ? 'active' : ''}`;
+    allBtn.innerHTML = `Tutti <span class="color-filter-count">${totalCount}</span>`;
+    allBtn.addEventListener('click', () => {
+        activeColorFilter = 'Tutti';
+        renderSpools();
+    });
+    filterContainer.appendChild(allBtn);
+    
+    // Sort unique colors alphabetically
+    const sortedColors = Object.keys(colorCounts).sort((a, b) => a.localeCompare(b));
+    
+    sortedColors.forEach(color => {
+        const count = colorCounts[color];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `color-filter-btn ${activeColorFilter === color ? 'active' : ''}`;
+        btn.innerHTML = `${escapeHTML(color)} <span class="color-filter-count">${count}</span>`;
+        btn.addEventListener('click', () => {
+            activeColorFilter = color;
+            renderSpools();
+        });
+        filterContainer.appendChild(btn);
+    });
+}
+
 function renderSpools() {
+    renderColorFilters();
+    
     spoolsTbody.innerHTML = '';
 
     if (spools.length === 0) {
         spoolsTbody.innerHTML = `
             <tr class="empty-state">
-                <td colspan="5">
+                <td colspan="8">
                     <div class="empty-state-content">
                         <p>Nessuna bobina registrata nel magazzino.</p>
                     </div>
@@ -2128,7 +2432,37 @@ function renderSpools() {
         return;
     }
 
-    spools.forEach(spool => {
+    let filteredSpools = spools.filter(spool => {
+        const remaining = spool.remainingWeight !== undefined ? spool.remainingWeight : spool.weight;
+        const qty = spool.quantity || 0;
+        if (activeSpoolsStockFilter === 'available') {
+            return remaining > 0 && qty > 0;
+        } else if (activeSpoolsStockFilter === 'depleted') {
+            return remaining <= 0 || qty <= 0;
+        }
+        return true;
+    });
+
+    filteredSpools = filteredSpools.filter(spool => {
+        if (activeColorFilter === 'Tutti') return true;
+        const color = getSpoolColor(spool) || 'Standard';
+        return color === activeColorFilter;
+    });
+
+    if (filteredSpools.length === 0) {
+        spoolsTbody.innerHTML = `
+            <tr class="empty-state">
+                <td colspan="8">
+                    <div class="empty-state-content">
+                        <p>Nessuna bobina con colore "${activeColorFilter}".</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    filteredSpools.forEach(spool => {
         const tr = document.createElement('tr');
         
         // Render link if present
@@ -2147,6 +2481,18 @@ function renderSpools() {
 
         const remaining = spool.remainingWeight !== undefined ? spool.remainingWeight : spool.weight;
         const pct = Math.max(0, Math.min(100, Math.round((remaining / spool.weight) * 100)));
+        const colorText = spool.color ? escapeHTML(spool.color) : '<span style="color: var(--text-muted);">-</span>';
+
+        let statusClass = 'in-stock';
+        let statusText = 'Disponibile';
+        if (remaining <= 10 || spool.quantity <= 0) {
+            statusClass = 'out-of-stock';
+            statusText = 'Esaurito';
+        } else if (remaining <= 100) {
+            statusClass = 'low-stock';
+            statusText = 'Low Stock';
+        }
+        const statusBadge = `<span class="status-badge ${statusClass}">${statusText}</span>`;
 
         tr.innerHTML = `
             <td>
@@ -2154,11 +2500,22 @@ function renderSpools() {
                 <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">${escapeHTML(spool.material)}</div>
             </td>
             <td>
+                <span class="spool-color-badge">${colorText}</span>
+            </td>
+            <td>${statusBadge}</td>
+            <td>
                 <div class="spool-level-container">
                     <div class="spool-level-text">${remaining.toFixed(0)}g / ${spool.weight}g (${pct}%)</div>
                     <div class="spool-level-bar">
                         <div class="spool-level-fill" style="width: ${pct}%"></div>
                     </div>
+                </div>
+            </td>
+            <td>
+                <div class="quantity-control-wrapper">
+                    <button type="button" class="btn-qty-adjust decrease-spool-qty" data-id="${spool.id}">-</button>
+                    <span class="spool-qty-val">${spool.quantity !== undefined ? spool.quantity : 1}</span>
+                    <button type="button" class="btn-qty-adjust increase-spool-qty" data-id="${spool.id}">+</button>
                 </div>
             </td>
             <td style="font-weight:600; color:var(--accent);">€ ${parseFloat(spool.cost).toFixed(2)}</td>
@@ -2176,6 +2533,35 @@ function renderSpools() {
                 </div>
             </td>
         `;
+
+        // Attach listeners
+        tr.querySelector('.decrease-spool-qty').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (spool.quantity > 1) {
+                spool.quantity -= 1;
+                try {
+                    await window.pywebview.api.update_spool_quantity(spool.id, spool.quantity);
+                    tr.querySelector('.spool-qty-val').textContent = spool.quantity;
+                    populateSpoolDropdown();
+                    renderColorFilters();
+                } catch(err) {
+                    console.error("Failed to update spool quantity", err);
+                }
+            }
+        });
+
+        tr.querySelector('.increase-spool-qty').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            spool.quantity = (spool.quantity !== undefined ? spool.quantity : 1) + 1;
+            try {
+                await window.pywebview.api.update_spool_quantity(spool.id, spool.quantity);
+                tr.querySelector('.spool-qty-val').textContent = spool.quantity;
+                populateSpoolDropdown();
+                renderColorFilters();
+            } catch(err) {
+                console.error("Failed to update spool quantity", err);
+            }
+        });
 
         tr.querySelector('.delete-spool-btn').addEventListener('click', () => {
             deleteSpool(spool.id, `${spool.brand} - ${spool.material}`);
@@ -2218,7 +2604,7 @@ function setupHistoryEvents() {
     sortHistory.addEventListener('change', renderHistory);
     
     exportDataBtn.addEventListener('click', async () => {
-        if (history.length === 0 && spools.length === 0 && sales.length === 0) {
+        if (history.length === 0 && spools.length === 0 && sales.length === 0 && prints.length === 0) {
             showToast("toast-no-export-data");
             return;
         }
@@ -2230,6 +2616,7 @@ function setupHistoryEvents() {
                 settings: settings,
                 sales: sales,
                 printers: printers,
+                prints: prints,
                 exportedAt: new Date().toISOString()
             };
             const result = await window.pywebview.api.export_database(data);
@@ -2464,8 +2851,142 @@ function escapeHTML(str) {
 }
 
 // -------------------------------------------------------------
-// SALES / WAREHOUSE LOGIC
+// SALES / WAREHOUSE LOGIC & MONTH FILTER
 // -------------------------------------------------------------
+
+function getCurrentMonthKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}`;
+}
+
+function getPreviousMonthKey() {
+    const now = new Date();
+    now.setDate(1);
+    now.setMonth(now.getMonth() - 1);
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}`;
+}
+
+function getSaleMonthKey(saleDate) {
+    if (!saleDate) return '';
+    const d = new Date(saleDate);
+    if (isNaN(d.getTime())) return '';
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}`;
+}
+
+function formatMonthYearLabel(monthKey, lang = settings.language || 'it') {
+    if (!monthKey || monthKey === 'all') {
+        return lang === 'en' ? 'All periods' : 'Tutti i periodi';
+    }
+    const parts = monthKey.split('-').map(Number);
+    if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return monthKey;
+    const date = new Date(parts[0], parts[1] - 1, 1);
+    const locale = lang === 'en' ? 'en-US' : 'it-IT';
+    const monthName = date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+    const formatted = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+    const currKey = getCurrentMonthKey();
+    const prevKey = getPreviousMonthKey();
+
+    if (monthKey === currKey) {
+        return `${formatted} (${lang === 'en' ? 'This month' : 'Questo mese'})`;
+    } else if (monthKey === prevKey) {
+        return `${formatted} (${lang === 'en' ? 'Last month' : 'Mese scorso'})`;
+    }
+    return formatted;
+}
+
+function getFilteredSales() {
+    if (!currentSalesMonthFilter || currentSalesMonthFilter === 'all') {
+        return sales;
+    }
+    return sales.filter(s => getSaleMonthKey(s.date) === currentSalesMonthFilter);
+}
+
+function renderSalesMonthFilterOptions() {
+    const select = document.getElementById('filter-sales-month');
+    if (!select) return;
+
+    const lang = settings.language || 'it';
+    const currKey = getCurrentMonthKey();
+    const prevKey = getPreviousMonthKey();
+
+    // Distinct months
+    const monthSet = new Set();
+    monthSet.add(currKey);
+    monthSet.add(prevKey);
+
+    if (Array.isArray(sales)) {
+        sales.forEach(sale => {
+            const k = getSaleMonthKey(sale.date);
+            if (k) monthSet.add(k);
+        });
+    }
+
+    const sortedMonths = Array.from(monthSet).sort().reverse();
+
+    select.innerHTML = '';
+
+    const optAll = document.createElement('option');
+    optAll.value = 'all';
+    optAll.textContent = lang === 'en' ? 'All periods' : 'Tutti i periodi';
+    select.appendChild(optAll);
+
+    sortedMonths.forEach(mKey => {
+        const opt = document.createElement('option');
+        opt.value = mKey;
+        opt.textContent = formatMonthYearLabel(mKey, lang);
+        select.appendChild(opt);
+    });
+
+    const exists = Array.from(select.options).some(o => o.value === currentSalesMonthFilter);
+    if (exists) {
+        select.value = currentSalesMonthFilter;
+    } else {
+        currentSalesMonthFilter = 'all';
+        select.value = 'all';
+    }
+
+    updateSalesFilterUI();
+}
+
+function updateSalesFilterUI() {
+    const btnAll = document.getElementById('filter-sales-all');
+    const btnCurr = document.getElementById('filter-sales-current');
+    const btnPrev = document.getElementById('filter-sales-previous');
+    const select = document.getElementById('filter-sales-month');
+
+    if (btnAll) btnAll.classList.remove('active');
+    if (btnCurr) btnCurr.classList.remove('active');
+    if (btnPrev) btnPrev.classList.remove('active');
+
+    const currKey = getCurrentMonthKey();
+    const prevKey = getPreviousMonthKey();
+
+    if (currentSalesMonthFilter === 'all') {
+        if (btnAll) btnAll.classList.add('active');
+    } else if (currentSalesMonthFilter === currKey) {
+        if (btnCurr) btnCurr.classList.add('active');
+    } else if (currentSalesMonthFilter === prevKey) {
+        if (btnPrev) btnPrev.classList.add('active');
+    }
+
+    if (select && select.value !== currentSalesMonthFilter) {
+        select.value = currentSalesMonthFilter;
+    }
+}
+
+function setSalesMonthFilter(filterKey) {
+    currentSalesMonthFilter = filterKey || 'all';
+    updateSalesFilterUI();
+    renderSales();
+    renderSalesDashboard();
+}
 
 async function loadSales() {
     try {
@@ -2474,21 +2995,31 @@ async function loadSales() {
         console.error("Failed to load sales", e);
         sales = [];
     }
+    renderSalesMonthFilterOptions();
+}
+
+async function loadPrints() {
+    try {
+        prints = await window.pywebview.api.get_prints();
+    } catch (e) {
+        console.error("Failed to load prints", e);
+        prints = [];
+    }
 }
 
 function setupSalesEvents() {
     let activeSuggestionIndex = -1;
     let currentSuggestions = [];
 
-    function selectSuggestion(project) {
-        saleProjectSearch.value = project.name;
-        saleProjectId.value = project.id;
+    function selectSuggestion(item) {
+        saleProjectSearch.value = item.name + (item.color ? ' (' + item.color + ')' : '');
+        saleProjectId.value = item.id;
         autocompleteSuggestions.style.display = 'none';
         
         const fmt = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        salePreviewCost.textContent = fmt(project.costs.totalProduction);
-        salePreviewSuggested.textContent = fmt(project.retailPrice);
-        salePriceInput.value = project.retailPrice.toFixed(2);
+        salePreviewCost.textContent = fmt(item.productionCost);
+        salePreviewSuggested.textContent = fmt(item.retailPrice);
+        salePriceInput.value = item.retailPrice.toFixed(2);
         salePreviewInfo.style.display = 'flex';
     }
 
@@ -2503,29 +3034,31 @@ function setupSalesEvents() {
             return;
         }
 
-        currentSuggestions = history.filter(project => 
-            project.name.toLowerCase().includes(query)
+        currentSuggestions = prints.filter(item => 
+            (item.quantity || 0) > 0 &&
+            (item.name.toLowerCase().includes(query) || (item.color && item.color.toLowerCase().includes(query)))
         );
 
         if (currentSuggestions.length === 0) {
-            autocompleteSuggestions.innerHTML = '<div class="no-suggestions">Nessun progetto trovato</div>';
+            autocompleteSuggestions.innerHTML = `<div class="no-suggestions">${settings.language === 'en' ? 'No items found in stock' : 'Nessun articolo trovato in magazzino'}</div>`;
             autocompleteSuggestions.style.display = 'block';
             return;
         }
 
-        currentSuggestions.forEach((project, idx) => {
+        currentSuggestions.forEach((item, idx) => {
             const div = document.createElement('div');
             div.className = 'suggestion-item';
-            div.setAttribute('data-id', project.id);
+            div.setAttribute('data-id', item.id);
             
             const fmt = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const colorStr = item.color ? ` (${item.color})` : '';
             div.innerHTML = `
-                <span class="suggestion-name">${escapeHTML(project.name)}</span>
-                <span class="suggestion-meta">Produzione: ${fmt(project.costs.totalProduction)} | Suggerito: ${fmt(project.retailPrice)}</span>
+                <span class="suggestion-name">${escapeHTML(item.name)}${escapeHTML(colorStr)}</span>
+                <span class="suggestion-meta">${settings.language === 'en' ? 'Stock' : 'Disp'}: <strong>${item.quantity} pz</strong> | Prod: ${fmt(item.productionCost)} | ${settings.language === 'en' ? 'Retail' : 'Suggerito'}: ${fmt(item.retailPrice)}</span>
             `;
 
             div.addEventListener('click', () => {
-                selectSuggestion(project);
+                selectSuggestion(item);
             });
 
             autocompleteSuggestions.appendChild(div);
@@ -2595,39 +3128,55 @@ function setupSalesEvents() {
     saleForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const projectId = saleProjectId.value;
+        const printId = saleProjectId.value;
         const typedName = saleProjectSearch.value.trim();
         
-        let project = history.find(p => p.id === projectId);
+        let printItem = prints.find(p => p.id === printId);
         
-        // Fallback: search for unique exact name match if ID is missing
-        if (!project && typedName) {
-            const matches = history.filter(p => p.name.toLowerCase() === typedName.toLowerCase());
+        // Fallback: search in prints
+        if (!printItem && typedName) {
+            const matches = prints.filter(p => {
+                const display = p.name + (p.color ? ` (${p.color})` : '');
+                return display.toLowerCase() === typedName.toLowerCase() || p.name.toLowerCase() === typedName.toLowerCase();
+            });
             if (matches.length === 1) {
-                project = matches[0];
+                printItem = matches[0];
             }
         }
 
-        if (!project) {
-            showToast("Seleziona un progetto valido dall'elenco dei suggerimenti!");
+        if (!printItem) {
+            showToast(settings.language === 'en' ? "Please select a valid item from the prints stock!" : "Seleziona un articolo valido dal magazzino stampe!");
+            return;
+        }
+
+        const saleQty = parseInt(saleQuantityInput.value) || 1;
+        if (saleQty > printItem.quantity) {
+            showToast(settings.language === 'en' 
+                ? `Only ${printItem.quantity} units available in stock!` 
+                : `Disponibili solo ${printItem.quantity} unità in magazzino!`);
             return;
         }
 
         const newSale = {
             id: 'sale_' + Date.now(),
-            projectId: project.id,
+            projectId: printItem.projectId,
             date: new Date().toISOString(),
-            name: project.name,
-            image: project.image || null,
-            productionCost: project.costs.totalProduction,
-            suggestedPrice: project.retailPrice,
+            name: printItem.name + (printItem.color ? ` (${printItem.color})` : ''),
+            image: printItem.image || null,
+            productionCost: printItem.productionCost,
+            suggestedPrice: printItem.retailPrice,
             sellingPrice: parseFloat(salePriceInput.value) || 0,
-            quantity: parseInt(saleQuantityInput.value) || 1
+            quantity: saleQty
         };
 
         try {
             await window.pywebview.api.add_sale(newSale);
             sales.push(newSale);
+
+            // Deduct stock quantity
+            const remainingQty = printItem.quantity - saleQty;
+            await window.pywebview.api.update_print_quantity(printItem.id, remainingQty);
+            printItem.quantity = remainingQty;
 
             // Reset form
             saleProjectSearch.value = '';
@@ -2636,33 +3185,68 @@ function setupSalesEvents() {
             salePriceInput.value = '';
             salePreviewInfo.style.display = 'none';
 
+            renderSalesMonthFilterOptions();
             renderSales();
             renderSalesDashboard();
-            showToast("Vendita registrata con successo!");
+            renderPrints();
+            showToast(settings.language === 'en' ? "Sale registered and stock updated!" : "Vendita registrata e magazzino aggiornato!");
         } catch (err) {
             console.error("Failed to add sale", err);
-            showToast("Errore durante la registrazione della vendita!");
+            showToast(settings.language === 'en' ? "Error saving the sale!" : "Errore durante la registrazione della vendita!");
         }
     });
 
+    // Month filter events
+    const filterSalesAll = document.getElementById('filter-sales-all');
+    const filterSalesCurrent = document.getElementById('filter-sales-current');
+    const filterSalesPrevious = document.getElementById('filter-sales-previous');
+    const filterSalesMonth = document.getElementById('filter-sales-month');
+
+    if (filterSalesAll) {
+        filterSalesAll.addEventListener('click', () => {
+            setSalesMonthFilter('all');
+        });
+    }
+
+    if (filterSalesCurrent) {
+        filterSalesCurrent.addEventListener('click', () => {
+            setSalesMonthFilter(getCurrentMonthKey());
+        });
+    }
+
+    if (filterSalesPrevious) {
+        filterSalesPrevious.addEventListener('click', () => {
+            setSalesMonthFilter(getPreviousMonthKey());
+        });
+    }
+
+    if (filterSalesMonth) {
+        filterSalesMonth.addEventListener('change', (e) => {
+            setSalesMonthFilter(e.target.value);
+        });
+    }
+
     if (exportSalesCsvBtn) {
         exportSalesCsvBtn.addEventListener('click', async () => {
-            if (sales.length === 0) {
-                showToast("Nessuna vendita registrata da esportare!");
+            const filteredSales = getFilteredSales();
+            if (filteredSales.length === 0) {
+                showToast(settings.language === 'en' 
+                    ? "No sales in the selected period to export!" 
+                    : "Nessuna vendita nel periodo selezionato da esportare!");
                 return;
             }
             try {
-                const result = await window.pywebview.api.export_sales_csv();
+                const result = await window.pywebview.api.export_sales_csv(currentSalesMonthFilter);
                 if (result && result.success) {
-                    showToast("Report vendite CSV esportato con successo!");
+                    showToast(settings.language === 'en' ? "Sales report CSV exported successfully!" : "Report vendite CSV esportato con successo!");
                 } else if (result && result.cancelled) {
                     // Cancelled
                 } else {
-                    showToast("Errore durante l'esportazione CSV: " + (result ? result.error : "Errore sconosciuto"));
+                    showToast((settings.language === 'en' ? "Error exporting CSV: " : "Errore durante l'esportazione CSV: ") + (result ? result.error : "Errore sconosciuto"));
                 }
             } catch (e) {
                 console.error("CSV Export error", e);
-                showToast("Errore durante l'esportazione del report CSV.");
+                showToast(settings.language === 'en' ? "Error exporting CSV report." : "Errore durante l'esportazione del report CSV.");
             }
         });
     }
@@ -2685,6 +3269,21 @@ function populateSaleProjectDropdown() {
 function renderSales() {
     salesTbody.innerHTML = '';
 
+    const lang = settings.language || 'it';
+    const fmt = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const countBadge = document.getElementById('sales-count-badge');
+
+    const filteredSales = getFilteredSales();
+
+    // Update count badge
+    if (countBadge) {
+        if (currentSalesMonthFilter === 'all') {
+            countBadge.textContent = `${sales.length} ${sales.length === 1 ? (lang === 'en' ? 'sale' : 'vendita') : (lang === 'en' ? 'sales' : 'vendite')}`;
+        } else {
+            countBadge.textContent = `${filteredSales.length} / ${sales.length} ${lang === 'en' ? 'sales' : 'vendite'}`;
+        }
+    }
+
     if (sales.length === 0) {
         salesTbody.innerHTML = `
             <tr class="empty-state">
@@ -2695,7 +3294,7 @@ function renderSales() {
                             <line x1="3" y1="6" x2="21" y2="6"></line>
                             <path d="M16 10a4 4 0 0 1-8 0"></path>
                         </svg>
-                        <p>Nessuna vendita registrata.</p>
+                        <p data-i18n="sales-empty">${lang === 'en' ? 'No sales registered.' : 'Nessuna vendita registrata.'}</p>
                     </div>
                 </td>
             </tr>
@@ -2703,10 +3302,35 @@ function renderSales() {
         return;
     }
 
-    const fmt = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (filteredSales.length === 0) {
+        const periodName = formatMonthYearLabel(currentSalesMonthFilter, lang);
+        salesTbody.innerHTML = `
+            <tr class="empty-state">
+                <td colspan="7">
+                    <div class="empty-state-content">
+                        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <p>${lang === 'en' ? `No sales registered for ${periodName}.` : `Nessuna vendita registrata per ${periodName}.`}</p>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-sales-reset-filter" style="margin-top: 10px;">
+                            ${lang === 'en' ? 'Show All Sales' : 'Mostra Tutte le Vendite'}
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+        const resetBtn = document.getElementById('btn-sales-reset-filter');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => setSalesMonthFilter('all'));
+        }
+        return;
+    }
 
     // Sort by date descending
-    const sortedSales = [...sales].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const sortedSales = [...filteredSales].sort((a, b) => new Date(b.date) - new Date(a.date));
 
     sortedSales.forEach(sale => {
         const tr = document.createElement('tr');
@@ -2735,9 +3359,29 @@ function renderSales() {
             `;
         }
 
+        // Format date and time
+        const dateObj = sale.date ? new Date(sale.date) : null;
+        const formattedDate = dateObj && !isNaN(dateObj.getTime())
+            ? dateObj.toLocaleDateString(lang === 'en' ? 'en-US' : 'it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
+              dateObj.toLocaleTimeString(lang === 'en' ? 'en-US' : 'it-IT', { hour: '2-digit', minute: '2-digit' })
+            : '';
+
         tr.innerHTML = `
             <td>${imageCell}</td>
-            <td style="font-weight: 600;">${escapeHTML(sale.name)}</td>
+            <td>
+                <div style="font-weight: 600;">${escapeHTML(sale.name)}</div>
+                ${formattedDate ? `
+                    <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; display: inline-flex; align-items: center; gap: 4px;">
+                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span>${formattedDate}</span>
+                    </div>
+                ` : ''}
+            </td>
             <td style="color: var(--color-hardware); font-weight: 500;">${fmt(sale.productionCost)}</td>
             <td>
                 <input type="number" class="editable-price" value="${sale.sellingPrice.toFixed(2)}" 
@@ -2776,13 +3420,25 @@ function renderSales() {
 }
 
 function renderSalesDashboard() {
+    const lang = settings.language || 'it';
     const fmt = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const periodBadge = document.getElementById('sales-dashboard-period-badge');
+    if (periodBadge) {
+        if (currentSalesMonthFilter === 'all') {
+            periodBadge.textContent = lang === 'en' ? 'All time' : 'Tutto lo storico';
+        } else {
+            periodBadge.textContent = formatMonthYearLabel(currentSalesMonthFilter, lang);
+        }
+    }
 
     let totalExpenses = 0;
     let totalRevenue = 0;
     let totalQty = 0;
 
-    sales.forEach(sale => {
+    const filteredSales = getFilteredSales();
+
+    filteredSales.forEach(sale => {
         totalExpenses += sale.productionCost * sale.quantity;
         totalRevenue += sale.sellingPrice * sale.quantity;
         totalQty += sale.quantity;
@@ -2811,7 +3467,7 @@ function renderSalesDashboard() {
     updateSalesPieChart(totalExpenses, totalRevenue);
 
     // Update mood face
-    updateMoodFace(netProfit, totalExpenses);
+    updateMoodFace(netProfit, totalExpenses, filteredSales.length);
 
     // Update chart center text
     salesChartProfit.textContent = fmt(netProfit);
@@ -2838,14 +3494,16 @@ function updateSalesPieChart(expenses, revenue) {
     salesSegRevenue.setAttribute('stroke-dashoffset', `-${pExpenses.toFixed(2)}`);
 }
 
-function updateMoodFace(netProfit, totalExpenses) {
+function updateMoodFace(netProfit, totalExpenses, saleCount = null) {
     // Remove previous states
     moodFaceWrapper.classList.remove('mood-happy', 'mood-neutral', 'mood-sad');
 
-    if (sales.length === 0) {
+    const count = saleCount !== null ? saleCount : sales.length;
+
+    if (count === 0) {
         // Default / no data
         moodMouth.setAttribute('d', 'M 38 75 L 82 75');
-        moodLabel.textContent = 'Nessun dato';
+        moodLabel.textContent = settings.language === 'en' ? 'No data' : 'Nessun dato';
         return;
     }
 
@@ -2853,17 +3511,17 @@ function updateMoodFace(netProfit, totalExpenses) {
         // Happy 😊
         moodFaceWrapper.classList.add('mood-happy');
         moodMouth.setAttribute('d', 'M 38 70 Q 60 92 82 70');
-        moodLabel.textContent = 'In Profitto! 🎉';
+        moodLabel.textContent = settings.language === 'en' ? 'Profitable! 🎉' : 'In Profitto! 🎉';
     } else if (netProfit < -0.01) {
         // Sad 😢
         moodFaceWrapper.classList.add('mood-sad');
         moodMouth.setAttribute('d', 'M 38 82 Q 60 62 82 82');
-        moodLabel.textContent = 'In Perdita 📉';
+        moodLabel.textContent = settings.language === 'en' ? 'In Loss 📉' : 'In Perdita 📉';
     } else {
         // Neutral 😐
         moodFaceWrapper.classList.add('mood-neutral');
         moodMouth.setAttribute('d', 'M 38 76 L 82 76');
-        moodLabel.textContent = 'In Pareggio ⚖️';
+        moodLabel.textContent = settings.language === 'en' ? 'Break Even ⚖️' : 'In Pareggio ⚖️';
     }
 }
 
@@ -2890,6 +3548,7 @@ async function deleteSale(id, name) {
         try {
             await window.pywebview.api.delete_sale(id);
             sales = sales.filter(s => s.id !== id);
+            renderSalesMonthFilterOptions();
             renderSales();
             renderSalesDashboard();
             showToast("toast-sale-removed");
@@ -2910,11 +3569,13 @@ function renderMonthlySalesChart() {
     if (sales.length === 0) {
         container.innerHTML = `
             <div class="empty-state-content" style="padding: 20px; text-align: center;">
-                <p style="color: var(--text-muted);">Nessuna vendita registrata per l'andamento.</p>
+                <p style="color: var(--text-muted);">${settings.language === 'en' ? 'No sales registered for trend.' : 'Nessuna vendita registrata per l\'andamento.'}</p>
             </div>
         `;
         return;
     }
+
+    const lang = settings.language || 'it';
 
     // Group sales by month (Format: YYYY-MM)
     const grouped = {};
@@ -2926,7 +3587,8 @@ function renderMonthlySalesChart() {
 
         if (!grouped[key]) {
             grouped[key] = {
-                label: date.toLocaleDateString('it-IT', { month: 'short', year: 'numeric' }),
+                key: key,
+                label: date.toLocaleDateString(lang === 'en' ? 'en-US' : 'it-IT', { month: 'short', year: 'numeric' }),
                 expenses: 0,
                 revenues: 0
             };
@@ -2945,7 +3607,7 @@ function renderMonthlySalesChart() {
     if (monthsData.length === 0) {
         container.innerHTML = `
             <div class="empty-state-content" style="padding: 20px; text-align: center;">
-                <p style="color: var(--text-muted);">Nessun dato mensile disponibile.</p>
+                <p style="color: var(--text-muted);">${lang === 'en' ? 'No monthly data available.' : 'Nessun dato mensile disponibile.'}</p>
             </div>
         `;
         return;
@@ -2996,6 +3658,7 @@ function renderMonthlySalesChart() {
 
     monthsData.forEach((m, idx) => {
         const xCenter = paddingLeft + idx * bandWidth + bandWidth / 2;
+        const isCurrentFilter = currentSalesMonthFilter === displayKeys[idx];
         
         const hExpenses = (m.expenses / maxVal) * chartHeight;
         const yExpenses = yBaseline - hExpenses;
@@ -3014,22 +3677,35 @@ function renderMonthlySalesChart() {
             <text x="${xRevenues + barWidth / 2}" y="${yRevenues - 4}" class="chart-value-text">€${Math.round(m.revenues)}</text>
         ` : '';
 
-        bars.push(`
-            <!-- Expenses Bar (Red) -->
-            <rect x="${xExpenses}" y="${yExpenses}" width="${barWidth}" height="${Math.max(2, hExpenses)}" class="chart-bar-expenses">
-                <title>Spese: € ${m.expenses.toFixed(2)}</title>
-            </rect>
-            ${expValText}
+        const highlightPill = isCurrentFilter ? `
+            <rect x="${xCenter - bandWidth / 2 + 3}" y="${paddingTop - 4}" width="${bandWidth - 6}" height="${chartHeight + 10}" rx="6" fill="rgba(250, 204, 21, 0.08)" stroke="rgba(250, 204, 21, 0.35)" stroke-width="1.5" stroke-dasharray="3,3" />
+        ` : '';
 
-            <!-- Revenues Bar (Green) -->
-            <rect x="${xRevenues}" y="${yRevenues}" width="${barWidth}" height="${Math.max(2, hRevenues)}" class="chart-bar-revenue">
-                <title>Ricavi: € ${m.revenues.toFixed(2)}</title>
-            </rect>
-            ${revValText}
+        const clickTitle = lang === 'en'
+            ? `Click to filter sales for ${m.label}`
+            : `Clicca per filtrare le vendite di ${m.label}`;
+
+        bars.push(`
+            <g class="chart-month-group" data-month="${displayKeys[idx]}" style="cursor: pointer;">
+                <title>${clickTitle}</title>
+                ${highlightPill}
+                <rect x="${xCenter - bandWidth / 2 + 2}" y="${paddingTop - 6}" width="${bandWidth - 4}" height="${chartHeight + 14}" fill="transparent" />
+                <!-- Expenses Bar (Red) -->
+                <rect x="${xExpenses}" y="${yExpenses}" width="${barWidth}" height="${Math.max(2, hExpenses)}" class="chart-bar-expenses">
+                    <title>Spese: € ${m.expenses.toFixed(2)}</title>
+                </rect>
+                ${expValText}
+
+                <!-- Revenues Bar (Green) -->
+                <rect x="${xRevenues}" y="${yRevenues}" width="${barWidth}" height="${Math.max(2, hRevenues)}" class="chart-bar-revenue">
+                    <title>Ricavi: € ${m.revenues.toFixed(2)}</title>
+                </rect>
+                ${revValText}
+            </g>
         `);
 
         labels.push(`
-            <text x="${xCenter}" y="${svgHeight - 10}" class="chart-label-text">${m.label}</text>
+            <text x="${xCenter}" y="${svgHeight - 10}" class="chart-label-text" style="${isCurrentFilter ? 'fill: var(--accent); font-weight: 700; cursor: pointer;' : 'cursor: pointer;'}">${m.label}</text>
         `);
     });
 
@@ -3048,4 +3724,493 @@ function renderMonthlySalesChart() {
             ${labels.join('\n')}
         </svg>
     `;
+
+    container.querySelectorAll('.chart-month-group').forEach(group => {
+        group.addEventListener('click', () => {
+            const m = group.getAttribute('data-month');
+            if (m) {
+                if (currentSalesMonthFilter === m) {
+                    setSalesMonthFilter('all');
+                } else {
+                    setSalesMonthFilter(m);
+                }
+            }
+        });
+    });
 }
+
+// -------------------------------------------------------------
+// PRINTS STOCK LOGIC
+// -------------------------------------------------------------
+
+function setupPrintsEvents() {
+    const filterPrintsAll = document.getElementById('filter-prints-all');
+    const filterPrintsAvailable = document.getElementById('filter-prints-available');
+    const filterPrintsDepleted = document.getElementById('filter-prints-depleted');
+
+    const updatePrintFiltersUI = () => {
+        [filterPrintsAll, filterPrintsAvailable, filterPrintsDepleted].forEach(btn => {
+            if (btn) btn.classList.remove('active');
+        });
+        if (activePrintsStockFilter === 'all' && filterPrintsAll) filterPrintsAll.classList.add('active');
+        if (activePrintsStockFilter === 'available' && filterPrintsAvailable) filterPrintsAvailable.classList.add('active');
+        if (activePrintsStockFilter === 'depleted' && filterPrintsDepleted) filterPrintsDepleted.classList.add('active');
+    };
+
+    if (filterPrintsAll) {
+        filterPrintsAll.addEventListener('click', () => {
+            activePrintsStockFilter = 'all';
+            updatePrintFiltersUI();
+            renderPrints();
+        });
+    }
+    if (filterPrintsAvailable) {
+        filterPrintsAvailable.addEventListener('click', () => {
+            activePrintsStockFilter = 'available';
+            updatePrintFiltersUI();
+            renderPrints();
+        });
+    }
+    if (filterPrintsDepleted) {
+        filterPrintsDepleted.addEventListener('click', () => {
+            activePrintsStockFilter = 'depleted';
+            updatePrintFiltersUI();
+            renderPrints();
+        });
+    }
+
+    let activeSuggestionIndex = -1;
+    let currentSuggestions = [];
+
+    function selectSuggestion(project) {
+        printProjectSearch.value = project.name;
+        printProjectId.value = project.id;
+        printAutocompleteSuggestions.style.display = 'none';
+    }
+
+    function updateSuggestions() {
+        const query = printProjectSearch.value.trim().toLowerCase();
+        printAutocompleteSuggestions.innerHTML = '';
+        activeSuggestionIndex = -1;
+
+        if (!query) {
+            printAutocompleteSuggestions.style.display = 'none';
+            currentSuggestions = [];
+            return;
+        }
+
+        currentSuggestions = history.filter(project => 
+            project.name.toLowerCase().includes(query)
+        );
+
+        if (currentSuggestions.length === 0) {
+            printAutocompleteSuggestions.innerHTML = `<div class="no-suggestions">${settings.language === 'en' ? 'No projects found' : 'Nessun progetto trovato'}</div>`;
+            printAutocompleteSuggestions.style.display = 'block';
+            return;
+        }
+
+        currentSuggestions.forEach((project, idx) => {
+            const div = document.createElement('div');
+            div.className = 'suggestion-item';
+            div.setAttribute('data-id', project.id);
+            
+            const fmt = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            div.innerHTML = `
+                <span class="suggestion-name">${escapeHTML(project.name)}</span>
+                <span class="suggestion-meta">${settings.language === 'en' ? 'Production' : 'Produzione'}: ${fmt(project.costs.totalProduction)} | ${settings.language === 'en' ? 'Suggested' : 'Suggerito'}: ${fmt(project.retailPrice)}</span>
+            `;
+
+            div.addEventListener('click', () => {
+                selectSuggestion(project);
+            });
+
+            printAutocompleteSuggestions.appendChild(div);
+        });
+
+        printAutocompleteSuggestions.style.display = 'block';
+    }
+
+    function highlightSuggestion(items) {
+        items.forEach((item, idx) => {
+            if (idx === activeSuggestionIndex) {
+                item.classList.add('active');
+                item.scrollIntoView({ block: 'nearest' });
+            } else {
+                item.classList.remove('active');
+            }
+        });
+    }
+
+    // Input events
+    printProjectSearch.addEventListener('input', () => {
+        if (!printProjectSearch.value.trim()) {
+            printProjectId.value = '';
+        }
+        updateSuggestions();
+    });
+
+    printProjectSearch.addEventListener('focus', () => {
+        if (printProjectSearch.value.trim()) {
+            updateSuggestions();
+        }
+    });
+
+    // Keyboard navigation
+    printProjectSearch.addEventListener('keydown', (e) => {
+        const items = printAutocompleteSuggestions.querySelectorAll('.suggestion-item');
+        if (!items.length) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
+            highlightSuggestion(items);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length;
+            highlightSuggestion(items);
+        } else if (e.key === 'Enter') {
+            if (activeSuggestionIndex >= 0 && activeSuggestionIndex < currentSuggestions.length) {
+                e.preventDefault();
+                selectSuggestion(currentSuggestions[activeSuggestionIndex]);
+            }
+        } else if (e.key === 'Escape') {
+            printAutocompleteSuggestions.style.display = 'none';
+        }
+    });
+
+    // Close suggestions on outside click
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#print-project-autocomplete-container')) {
+            printAutocompleteSuggestions.style.display = 'none';
+        }
+    });
+
+    if (searchPrints) {
+        searchPrints.addEventListener('input', renderPrints);
+    }
+
+    // Cancel Edit Button
+    const cancelBtn = document.getElementById('print-cancel-edit');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', cancelEditPrint);
+    }
+
+    // Form submission
+    printForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const projectId = printProjectId.value;
+        const typedName = printProjectSearch.value.trim();
+        const color = printColorInput.value.trim();
+        const quantity = parseInt(printQuantityInput.value) || 1;
+
+        let project = history.find(p => p.id === projectId);
+
+        // Fallback: search for unique exact name match if ID is missing
+        if (!project && typedName) {
+            const matches = history.filter(p => p.name.toLowerCase() === typedName.toLowerCase());
+            if (matches.length === 1) {
+                project = matches[0];
+            }
+        }
+
+        const existingPrint = editingPrintId ? prints.find(p => p.id === editingPrintId) : null;
+
+        const newPrint = {
+            id: editingPrintId || ('print_' + Date.now()),
+            projectId: project ? project.id : (existingPrint ? existingPrint.projectId : null),
+            name: project ? project.name : typedName,
+            color: color,
+            quantity: quantity,
+            productionCost: project ? project.costs.totalProduction : (existingPrint ? existingPrint.productionCost : 0.0),
+            retailPrice: project ? project.retailPrice : (existingPrint ? existingPrint.retailPrice : 0.0),
+            image: project ? project.image : (existingPrint ? existingPrint.image : null)
+        };
+
+        try {
+            const success = await window.pywebview.api.add_print(newPrint);
+            if (success) {
+                if (editingPrintId) {
+                    prints = prints.map(p => p.id === editingPrintId ? newPrint : p);
+                    cancelEditPrint();
+                } else {
+                    prints.push(newPrint);
+                    // Reset form
+                    printProjectSearch.value = '';
+                    printProjectId.value = '';
+                    printColorInput.value = '';
+                    printQuantityInput.value = '1';
+                }
+
+                renderPrints();
+                showToast(settings.language === 'en' ? "Print saved to stock!" : "Stampa salvata nel magazzino!");
+            } else {
+                showToast(settings.language === 'en' ? "Error saving the print!" : "Errore durante il salvataggio della stampa!");
+            }
+        } catch (err) {
+            console.error("Failed to add print", err);
+            showToast(settings.language === 'en' ? "Error saving the print!" : "Errore durante il salvataggio della stampa!");
+        }
+    });
+}
+
+function renderPrints() {
+    // Calculate and update warehouse stats
+    let totalQty = 0;
+    let totalCost = 0;
+    let totalValue = 0;
+    prints.forEach(p => {
+        const qty = p.quantity || 0;
+        totalQty += qty;
+        totalCost += (p.productionCost || 0) * qty;
+        totalValue += (p.retailPrice || 0) * qty;
+    });
+
+    const fmtStatPrice = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (statPrintsTotalQty) statPrintsTotalQty.textContent = `${totalQty} pz`;
+    if (statPrintsTotalCost) statPrintsTotalCost.textContent = fmtStatPrice(totalCost);
+    if (statPrintsTotalValue) statPrintsTotalValue.textContent = fmtStatPrice(totalValue);
+
+    printsTbody.innerHTML = '';
+
+    if (prints.length === 0) {
+        printsTbody.innerHTML = `
+            <tr class="empty-state">
+                <td colspan="7">
+                    <div class="empty-state-content">
+                        <p>${settings.language === 'en' ? 'No prints registered in stock. Add one on the left.' : 'Nessuna stampa registrata nel magazzino. Aggiungine una a sinistra.'}</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    let filteredList = prints;
+    if (activePrintsStockFilter === 'available') {
+        filteredList = prints.filter(item => (item.quantity || 0) > 0);
+    } else if (activePrintsStockFilter === 'depleted') {
+        filteredList = prints.filter(item => (item.quantity || 0) <= 0);
+    }
+
+    const query = searchPrints ? searchPrints.value.toLowerCase().trim() : '';
+    filteredList = filteredList.filter(item => {
+        return item.name.toLowerCase().includes(query) || (item.color && item.color.toLowerCase().includes(query));
+    });
+
+    if (filteredList.length === 0) {
+        printsTbody.innerHTML = `
+            <tr class="empty-state">
+                <td colspan="7">
+                    <div class="empty-state-content">
+                        <p>${settings.language === 'en' ? 'No prints match your search.' : 'Nessuna stampa corrisponde alla ricerca.'}</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    const fmt = val => '€ ' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    filteredList.forEach(item => {
+        const tr = document.createElement('tr');
+
+        // Image thumbnail column
+        let imageCell = '';
+        if (item.image) {
+            imageCell = `<div class="project-img-cell" style="background-image: url('${item.image}')"></div>`;
+        } else {
+            imageCell = `
+                <div class="project-img-cell">
+                    <div class="project-img-fallback">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            `;
+        }
+
+        const colorText = item.color ? escapeHTML(item.color) : '<span style="color: var(--text-muted);">-</span>';
+
+        // Value display: format production cost and retail price
+        let valueText = '';
+        if (item.productionCost || item.retailPrice) {
+            valueText = `
+                <div style="font-size:0.85rem; font-weight: 500; color: var(--color-hardware);">Prod: ${fmt(item.productionCost)}</div>
+                <div style="font-size:0.85rem; font-weight: 600; color: var(--color-energy); margin-top:2px;">Cons: ${fmt(item.retailPrice)}</div>
+            `;
+        } else {
+            valueText = `<span style="color: var(--text-muted);">-</span>`;
+        }
+
+        const statusClass = (item.quantity || 0) <= 0 ? 'out-of-stock' : 'in-stock';
+        const statusText = (item.quantity || 0) <= 0 ? (settings.language === 'en' ? 'Depleted' : 'Esaurito') : (settings.language === 'en' ? 'In Stock' : 'Disponibile');
+        const statusBadge = `<span class="status-badge ${statusClass}">${statusText}</span>`;
+
+        tr.innerHTML = `
+            <td>${imageCell}</td>
+            <td>
+                <span style="font-weight: 600;">${escapeHTML(item.name)}</span>
+            </td>
+            <td>
+                <span class="spool-color-badge">${colorText}</span>
+            </td>
+            <td>${statusBadge}</td>
+            <td>
+                <div class="quantity-control-wrapper">
+                    <button type="button" class="btn-qty-adjust decrease-print-qty" data-id="${item.id}">-</button>
+                    <input type="number" min="0" class="spool-qty-input-inline print-qty-val" data-id="${item.id}" value="${item.quantity !== undefined ? item.quantity : 1}">
+                    <button type="button" class="btn-qty-adjust increase-print-qty" data-id="${item.id}">+</button>
+                </div>
+            </td>
+            <td>${valueText}</td>
+            <td>
+                <div class="actions-cell">
+                    <button class="btn-icon edit-print-btn" data-id="${item.id}" title="${settings.language === 'en' ? 'Edit Print' : 'Modifica Stampa'}">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </button>
+                    <button class="btn-icon delete-print-btn" data-id="${item.id}" title="${settings.language === 'en' ? 'Remove Print' : 'Rimuovi Stampa'}">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        `;
+
+        // Attach listeners
+        const qtyInput = tr.querySelector('.print-qty-val');
+        
+        qtyInput.addEventListener('change', async (e) => {
+            let newQty = parseInt(e.target.value);
+            if (isNaN(newQty) || newQty < 0) {
+                newQty = 0;
+            }
+            e.target.value = newQty;
+            try {
+                const success = await window.pywebview.api.update_print_quantity(item.id, newQty);
+                if (success) {
+                    item.quantity = newQty;
+                    renderPrints();
+                }
+            } catch(err) {
+                console.error("Failed to update print quantity", err);
+            }
+        });
+
+        qtyInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                qtyInput.blur();
+            }
+        });
+
+        tr.querySelector('.decrease-print-qty').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (item.quantity > 0) {
+                const newQty = item.quantity - 1;
+                try {
+                    const success = await window.pywebview.api.update_print_quantity(item.id, newQty);
+                    if (success) {
+                        item.quantity = newQty;
+                        renderPrints();
+                    }
+                } catch(err) {
+                    console.error("Failed to update print quantity", err);
+                }
+            }
+        });
+
+        tr.querySelector('.increase-print-qty').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const newQty = (item.quantity !== undefined ? item.quantity : 1) + 1;
+            try {
+                const success = await window.pywebview.api.update_print_quantity(item.id, newQty);
+                if (success) {
+                    item.quantity = newQty;
+                    renderPrints();
+                }
+            } catch(err) {
+                console.error("Failed to update print quantity", err);
+            }
+        });
+
+        tr.querySelector('.edit-print-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            startEditPrint(item);
+        });
+
+        tr.querySelector('.delete-print-btn').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const confirmMsg = settings.language === 'en' 
+                ? "Are you sure you want to remove this printed item from the stock?" 
+                : "Sei sicuro di voler rimuovere questo articolo stampato dal magazzino?";
+            if (confirm(confirmMsg)) {
+                try {
+                    const success = await window.pywebview.api.delete_print(item.id);
+                    if (success) {
+                        prints = prints.filter(p => p.id !== item.id);
+                        renderPrints();
+                        showToast(settings.language === 'en' ? "Print removed from stock!" : "Stampa rimossa dal magazzino!");
+                    } else {
+                        showToast(settings.language === 'en' ? "Error removing the print!" : "Errore durante la rimozione della stampa!");
+                    }
+                } catch(err) {
+                    console.error("Failed to delete print", err);
+                    showToast(settings.language === 'en' ? "Error removing the print!" : "Errore durante la rimozione della stampa!");
+                }
+            }
+        });
+
+        printsTbody.appendChild(tr);
+    });
+}
+
+function startEditPrint(item) {
+    editingPrintId = item.id;
+    printProjectSearch.value = item.name;
+    printProjectId.value = item.projectId || '';
+    printColorInput.value = item.color || '';
+    printQuantityInput.value = item.quantity !== undefined ? item.quantity : 1;
+    
+    // Change button text
+    const saveBtn = printForm.querySelector('button[type="submit"]');
+    if (saveBtn) {
+        saveBtn.textContent = settings.language === 'en' ? 'Save Changes' : 'Salva Modifiche';
+        saveBtn.removeAttribute('data-i18n'); // prevent i18n override
+    }
+    
+    const cancelBtn = document.getElementById('print-cancel-edit');
+    if (cancelBtn) {
+        cancelBtn.style.display = 'block';
+    }
+}
+
+function cancelEditPrint() {
+    editingPrintId = null;
+    printProjectSearch.value = '';
+    printProjectId.value = '';
+    printColorInput.value = '';
+    printQuantityInput.value = '1';
+    
+    const saveBtn = printForm.querySelector('button[type="submit"]');
+    if (saveBtn) {
+        saveBtn.textContent = settings.language === 'en' ? 'Add to Stock' : 'Aggiungi a Magazzino';
+        saveBtn.setAttribute('data-i18n', 'prints-btn-save');
+    }
+    
+    const cancelBtn = document.getElementById('print-cancel-edit');
+    if (cancelBtn) {
+        cancelBtn.style.display = 'none';
+    }
+}
+

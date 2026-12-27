@@ -94,6 +94,19 @@ body::after {
     padding: 24px;
     z-index: 10;
     flex-shrink: 0;
+    overflow-y: auto;
+}
+
+/* Sidebar scrollbar styles */
+.sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(250, 204, 21, 0.15);
+    border-radius: 2px;
 }
 
 .logo-container {
@@ -1425,6 +1438,53 @@ input[type="range"] {
     background-color: rgba(0, 0, 0, 0.6);
 }
 
+/* Sales Filter Bar */
+.sales-filter-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.sales-filter-container select {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    background-color: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border-neutral);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.sales-filter-container select:hover,
+.sales-filter-container select:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.2);
+}
+
+select option {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+.chart-month-group {
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.chart-month-group:hover {
+    opacity: 0.9;
+}
+
+.chart-month-group:hover rect.chart-bar-expenses {
+    filter: brightness(1.2);
+}
+
+.chart-month-group:hover rect.chart-bar-revenue {
+    filter: brightness(1.2);
+}
+
 /* Profit cell styling */
 .profit-positive {
     color: #4ade80 !important;
@@ -2148,4 +2208,248 @@ input[type="range"] {
     transform: scale(0.98);
 }
 
+/* Color Filters and Quantity Controls in Warehouse */
+.spools-filter-menu {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.color-filter-btn {
+    padding: 6px 12px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-neutral);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+}
+
+.color-filter-btn:hover {
+    background-color: rgba(250, 204, 21, 0.06);
+    border-color: rgba(250, 204, 21, 0.25);
+    color: var(--text-primary);
+}
+
+.color-filter-btn.active {
+    background-color: rgba(250, 204, 21, 0.12);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.15);
+}
+
+.color-filter-count {
+    background-color: rgba(0, 0, 0, 0.25);
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 700;
+    border: 1px solid rgba(250, 204, 21, 0.15);
+}
+
+.spool-color-badge {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    border: 1px solid var(--border-neutral);
+    display: inline-block;
+}
+
+.quantity-control-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-qty-adjust {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--border-neutral);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+    line-height: 1;
+    padding-bottom: 2px;
+}
+
+.btn-qty-adjust:hover {
+    background-color: rgba(250, 204, 21, 0.08);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.2);
+}
+
+.btn-qty-adjust:active {
+    transform: scale(0.9);
+}
+
+.spool-qty-val {
+    font-weight: 600;
+    font-size: 0.92rem;
+    min-width: 16px;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+/* Sub-tabs Navigation inside Settings */
+.sub-tabs-nav {
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-neutral);
+    padding-bottom: 12px;
+    margin-bottom: 30px;
+    overflow-x: auto;
+}
+
+.sub-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-neutral);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.sub-tab-btn svg {
+    opacity: 0.65;
+    transition: var(--transition-fast);
+}
+
+.sub-tab-btn:hover {
+    color: var(--text-primary);
+    background-color: rgba(250, 204, 21, 0.03);
+    border-color: rgba(250, 204, 21, 0.15);
+}
+
+.sub-tab-btn.active {
+    color: #fff;
+    background-color: rgba(250, 204, 21, 0.05);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.08);
+}
+
+.sub-tab-btn.active svg {
+    color: var(--accent);
+    opacity: 1;
+}
+
+/* Hide/Show sub-tab content */
+.subtab-content {
+    display: none;
+    animation: fadeIn var(--transition-normal);
+}
+
+.subtab-content.active {
+    display: block;
+}
+
+
+
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.status-badge.in-stock {
+    background: rgba(74, 222, 128, 0.1);
+    color: #4ade80;
+    border: 1px solid rgba(74, 222, 128, 0.25);
+}
+.status-badge.low-stock {
+    background: rgba(249, 115, 22, 0.1);
+    color: #fb923c;
+    border: 1px solid rgba(249, 115, 22, 0.25);
+}
+.status-badge.out-of-stock {
+    background: rgba(239, 68, 68, 0.1);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* Filter Chips */
+.filter-chip {
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-neutral);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+.filter-chip:hover {
+    color: var(--text-primary);
+    background-color: rgba(250, 204, 21, 0.05);
+    border-color: rgba(250, 204, 21, 0.25);
+}
+.filter-chip.active {
+    color: #000;
+    background: var(--accent-gradient);
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* Inline Quantity Input for Prints Warehouse */
+.spool-qty-input-inline {
+    width: 44px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border-neutral);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-align: center;
+    font-family: var(--font-sans);
+    padding: 3px 2px;
+    -moz-appearance: textfield; /* Firefox */
+    transition: var(--transition-fast);
+}
+.spool-qty-input-inline::-webkit-outer-spin-button,
+.spool-qty-input-inline::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.spool-qty-input-inline:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.35);
+    background: rgba(0, 0, 0, 0.45);
+}
 

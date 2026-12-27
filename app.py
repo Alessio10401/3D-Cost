@@ -101,6 +101,20 @@ def init_db(db_path):
                 )
             ''')
 
+            # Prints table
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS prints (
+                    id TEXT PRIMARY KEY,
+                    project_id TEXT,
+                    name TEXT,
+                    color TEXT,
+                    quantity INTEGER DEFAULT 1,
+                    production_cost REAL,
+                    retail_price REAL,
+                    image TEXT
+                )
+            ''')
+
             # Printers table
             cursor.execute('''
                 CREATE TABLE IF NOT EXISTS printers (
@@ -119,6 +133,11 @@ def init_db(db_path):
                 cursor.execute("ALTER TABLE spools ADD COLUMN remaining_weight REAL")
                 # Initialize remaining_weight to weight for existing spools
                 cursor.execute("UPDATE spools SET remaining_weight = weight")
+            if 'color' not in spool_cols:
+                cursor.execute("ALTER TABLE spools ADD COLUMN color TEXT")
+            if 'quantity' not in spool_cols:
+                cursor.execute("ALTER TABLE spools ADD COLUMN quantity INTEGER DEFAULT 1")
+                cursor.execute("UPDATE spools SET quantity = 1")
 
             # Migration: add spool_id and printer_id to projects
             cursor.execute("PRAGMA table_info(projects)")
@@ -178,7 +197,7 @@ class Api:
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id, brand, material, weight, cost, link, remaining_weight FROM spools")
+                cursor.execute("SELECT id, brand, material, weight, cost, link, remaining_weight, color, quantity FROM spools")
                 rows = cursor.fetchall()
                 return [
                     {
@@ -188,7 +207,9 @@ class Api:
                         "weight": r[3],
                         "cost": r[4],
                         "link": r[5],
-                        "remainingWeight": r[6] if r[6] is not None else r[3]
+                        "remainingWeight": r[6] if r[6] is not None else r[3],
+                        "color": r[7] if r[7] is not None else "",
+                        "quantity": r[8] if r[8] is not None else 1
                     } for r in rows
                 ]
         except Exception as e:
@@ -206,8 +227,8 @@ class Api:
                     remaining = row[0] if row else spool['weight']
 
                 cursor.execute("""
-                    INSERT OR REPLACE INTO spools (id, brand, material, weight, cost, link, remaining_weight)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    INSERT OR REPLACE INTO spools (id, brand, material, weight, cost, link, remaining_weight, color, quantity)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     spool['id'],
                     spool['brand'],
@@ -215,12 +236,28 @@ class Api:
                     spool['weight'],
                     spool['cost'],
                     spool.get('link'),
-                    remaining
+                    remaining,
+                    spool.get('color', ''),
+                    spool.get('quantity', 1)
                 ))
                 conn.commit()
                 return True
         except Exception as e:
             print(f"Error adding spool: {e}", file=sys.stderr)
+            return False
+
+    def update_spool_quantity(self, spool_id, quantity):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute(
+                    "UPDATE spools SET quantity = ? WHERE id = ?",
+                    (quantity, spool_id)
+                )
+                conn.commit()
+                return True
+        except Exception as e:
+            print(f"Error updating spool quantity: {e}", file=sys.stderr)
             return False
 
     def delete_spool(self, spool_id):
@@ -333,6 +370,19 @@ class Api:
                     project['retailPrice'],
                     project['id']
                 ))
+
+                # Update any existing print referencing this project
+                cursor.execute("""
+                    UPDATE prints 
+                    SET name = ?, image = ?, production_cost = ?, retail_price = ?
+                    WHERE project_id = ?
+                """, (
+                    project['name'],
+                    project.get('image'),
+                    project['costs']['totalProduction'],
+                    project['retailPrice'],
+                    project['id']
+                ))
                 conn.commit()
                 return True
         except Exception as e:
@@ -405,13 +455,16 @@ class Api:
 
     # ----- Export Methods -----
 
-    def export_sales_csv(self):
+    def export_sales_csv(self, month_filter=None):
         try:
             if not self.window:
                 return {"success": False, "error": "Internal Error: Window object not initialized."}
                 
             file_types = ('CSV files (*.csv)', 'All files (*.*)')
-            default_filename = f"report_vendite_{datetime.date.today().strftime('%Y-%m-%d')}.csv"
+            if month_filter and month_filter != 'all':
+                default_filename = f"report_vendite_{month_filter}.csv"
+            else:
+                default_filename = f"report_vendite_{datetime.date.today().strftime('%Y-%m-%d')}.csv"
             
             file_path_tuple = self.window.create_file_dialog(
                 dialog_type=webview.SAVE_DIALOG,
@@ -432,6 +485,11 @@ class Api:
             sales_list = self.get_sales()
             if not sales_list:
                 return {"success": False, "error": "Nessuna vendita registrata da esportare."}
+                
+            if month_filter and month_filter != 'all':
+                sales_list = [s for s in sales_list if s.get('date', '').startswith(month_filter)]
+                if not sales_list:
+                    return {"success": False, "error": f"Nessuna vendita registrata per il periodo selezionato ({month_filter})."}
                 
             import csv
             with open(file_path, 'w', newline='', encoding='utf-8') as f:
@@ -547,6 +605,78 @@ class Api:
             print(f"Error deleting sale: {e}", file=sys.stderr)
             return False
 
+    # ----- Prints Management Methods -----
+
+    def get_prints(self):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT id, project_id, name, color, quantity, production_cost, retail_price, image FROM prints")
+                rows = cursor.fetchall()
+                return [
+                    {
+                        "id": r[0],
+                        "projectId": r[1],
+                        "name": r[2],
+                        "color": r[3],
+                        "quantity": r[4],
+                        "productionCost": r[5],
+                        "retailPrice": r[6],
+                        "image": r[7]
+                    } for r in rows
+                ]
+        except Exception as e:
+            print(f"Error getting prints: {e}", file=sys.stderr)
+            return []
+
+    def add_print(self, print_item):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    INSERT OR REPLACE INTO prints (id, project_id, name, color, quantity, production_cost, retail_price, image)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    print_item['id'],
+                    print_item.get('projectId'),
+                    print_item['name'],
+                    print_item['color'],
+                    print_item['quantity'],
+                    print_item.get('productionCost', 0.0),
+                    print_item.get('retailPrice', 0.0),
+                    print_item.get('image')
+                ))
+                conn.commit()
+                return True
+        except Exception as e:
+            print(f"Error adding print: {e}", file=sys.stderr)
+            return False
+
+    def update_print_quantity(self, print_id, quantity):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute(
+                    "UPDATE prints SET quantity = ? WHERE id = ?",
+                    (quantity, print_id)
+                )
+                conn.commit()
+                return True
+        except Exception as e:
+            print(f"Error updating print quantity: {e}", file=sys.stderr)
+            return False
+
+    def delete_print(self, print_id):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute("DELETE FROM prints WHERE id = ?", (print_id,))
+                conn.commit()
+                return True
+        except Exception as e:
+            print(f"Error deleting print: {e}", file=sys.stderr)
+            return False
+
     def export_database(self, data):
         try:
             if not self.window:
@@ -592,6 +722,7 @@ class Api:
                 cursor.execute("DELETE FROM spools")
                 cursor.execute("DELETE FROM printers")
                 cursor.execute("DELETE FROM settings")
+                cursor.execute("DELETE FROM prints")
                 conn.commit()
             return {"success": True}
         except Exception as e:
@@ -649,9 +780,12 @@ class Api:
                     cursor.execute("DELETE FROM spools")
                     for s in data['spools']:
                         cursor.execute("""
-                            INSERT INTO spools (id, brand, material, weight, cost, link, remaining_weight)
-                            VALUES (?, ?, ?, ?, ?, ?, ?)
-                        """, (s['id'], s['brand'], s['material'], s['weight'], s['cost'], s.get('link'), s.get('remainingWeight', s['weight'])))
+                            INSERT INTO spools (id, brand, material, weight, cost, link, remaining_weight, color, quantity)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """, (
+                            s['id'], s['brand'], s['material'], s['weight'], s['cost'], s.get('link'), 
+                            s.get('remainingWeight', s['weight']), s.get('color', ''), s.get('quantity', 1)
+                        ))
                         
                 # 3. Restore projects (history)
                 if has_history and isinstance(data['history'], list):
@@ -706,6 +840,26 @@ class Api:
                         ))
                 elif has_sales:
                     cursor.execute("DELETE FROM sales")
+
+                # 6. Restore prints
+                if 'prints' in data and isinstance(data['prints'], list):
+                    cursor.execute("DELETE FROM prints")
+                    for p in data['prints']:
+                        cursor.execute("""
+                            INSERT INTO prints (id, project_id, name, color, quantity, production_cost, retail_price, image)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """, (
+                            p['id'],
+                            p.get('projectId'),
+                            p['name'],
+                            p['color'],
+                            p['quantity'],
+                            p.get('productionCost', 0.0),
+                            p.get('retailPrice', 0.0),
+                            p.get('image')
+                        ))
+                elif 'prints' in data:
+                    cursor.execute("DELETE FROM prints")
 
                 # 5. Restore printers
                 if has_printers and isinstance(data['printers'], list):
